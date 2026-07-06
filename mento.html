@@ -525,7 +525,7 @@
 
                     <div class="panel">
                         <h3>Üdvözlünk a belső rendszerben</h3>
-                        <p>A bal oldali menüből éred el a funkciókat. A statisztikák és a további modulok hamarosan feltöltésre kerülnek.</p>
+                        <p>Jelenleg az oldal BETA verzióban fut, ezért lehetnek hibák benne.</p>
                     </div>
                 </section>
 
@@ -533,7 +533,7 @@
                 <section class="view" id="view-szolgalat">
                     <div class="form-card">
                         <h3>Szolgálat leadása</h3>
-                        <p class="lead">Add meg a szolgálatba lépés és leadás időpontját, valamint a konzol naplót.</p>
+                        <p class="lead">Add meg a szolgálatba lépés és leadás időpontját, csak console-ból kimásolt rádiózással fogadjuk el a szolgálatot.</p>
 
                         <div class="fld">
                             <label for="szolgKezdes">Szolgálatba lépés (ÉV/HÓNAP/NAP – ÓRA/PERC)</label>
@@ -560,7 +560,7 @@
                 <section class="view" id="view-jelentes">
                     <div class="form-card">
                         <h3>Jelentés leadása</h3>
-                        <p class="lead">Töltsd ki az ellátás adatait. A bepipált tételek összegét a rendszer automatikusan kiszámolja.</p>
+                        <p class="lead">10.000$/Jelentés. LVL 1-2 NEM kap ticketet, de ugyanúgy lelehet adni a jelentést. LVL 25 felett 125% - LVL 50 felett 150%-os szorzóval kell kiállítani a ticketet.</p>
 
                         <div class="fld">
                             <label for="jBeteg">Beteg neve</label>
@@ -572,17 +572,17 @@
                             <select id="jTars">
                                 <option value="">Betöltés…</option>
                             </select>
-                            <div class="hint">A társ a dolgozók közül választható. A jelentés csak hozzád kerül be, a társhoz nem.</div>
+                            <div class="hint">Csak abban az esetben szükséges társat választnai, ha többen voltak egy egységben. Másnál nem kerül felírásra a jelentés akkor se, ha megvan adva mint társ.</div>
                         </div>
 
                         <div class="fld">
                             <label>Kalkulátor</label>
                             <div class="calc" id="calc">
-                                <label class="calc-item"><input type="checkbox" data-ar="5000"><span class="nev">VIZS</span><span class="ar">5 000 $</span></label>
-                                <label class="calc-item"><input type="checkbox" data-ar="6000"><span class="nev">KÖT</span><span class="ar">6 000 $</span></label>
-                                <label class="calc-item"><input type="checkbox" data-ar="7000"><span class="nev">GYÓGY</span><span class="ar">7 000 $</span></label>
-                                <label class="calc-item"><input type="checkbox" data-ar="20000"><span class="nev">SÜR.MŰT</span><span class="ar">20 000 $</span></label>
-                                <label class="calc-item"><input type="checkbox" data-ar="15000"><span class="nev">KÉP</span><span class="ar">15 000 $</span></label>
+                                <label class="calc-item"><input type="checkbox" data-ar="10000"><span class="nev">VONULÁS</span><span class="ar">10 000 $</span></label>
+                                <label class="calc-item"><input type="checkbox" data-ar="5000"><span class="nev">VIZSGÁLAT</span><span class="ar">5 000 $</span></label>
+                                <label class="calc-item"><input type="checkbox" data-ar="6000"><span class="nev">VÉGTAGGIPSZ</span><span class="ar">6 000 $</span></label>
+                                <label class="calc-item"><input type="checkbox" data-ar="4000"><span class="nev">GOLYÓ</span><span class="ar">4 000 $</span></label>
+                                <label class="calc-item"><input type="checkbox" data-ar="25000"><span class="nev">TÉVES HÍVÁS</span><span class="ar">25 000 $</span></label>
                                 <label class="calc-item"><input type="checkbox" data-ar="0"><span class="nev">ELHUNYT</span><span class="ar">0 $</span></label>
                             </div>
                             <div class="calc-total">
@@ -613,18 +613,18 @@
                     <div class="subview" id="sub-modAdat">
                         <div class="form-card">
                             <h3>Adatmódosítás</h3>
-                            <p class="lead">A kérelmet az admin hagyja jóvá – a változás csak elfogadás után lép életbe.</p>
+                            <p class="lead">A kérelmet a vezetőség hagyja jóvá – a változás csak elfogadás után lép életbe.</p>
                             <div class="fld">
                                 <label for="adatTipus">Mit szeretnél módosítani?</label>
                                 <select id="adatTipus">
                                     <option value="jelszo">Új jelszó</option>
                                     <option value="felhasznalonev">Felhasználónév módosítás</option>
-                                    <option value="jatekbeli_nev">Játékbeli név módosítás</option>
+                                    <option value="jatekbeli_nev">InGame módosítás</option>
                                 </select>
                             </div>
                             <div class="fld">
                                 <label for="adatErtek" id="adatErtekLabel">Új jelszó</label>
-                                <input type="text" id="adatErtek" placeholder="Új érték" autocomplete="off">
+                                <input type="text" id="adatErtek" placeholder="Új jelszó" autocomplete="off">
                             </div>
                             <button class="form-submit" id="adatKuld">Kérelem beküldése</button>
                             <div class="form-msg" id="adatMsg"></div>
@@ -635,7 +635,7 @@
                     <div class="subview" id="sub-modIgeny" style="display:none;">
                         <div class="form-card">
                             <h3>Igénylések</h3>
-                            <p class="lead">Jármű, jelvény vagy admin jog igénylése. Az admin bírálja el.</p>
+                            <p class="lead">Jármű, jelvény vagy admin jog igénylése. A vezetőség bírálja el.</p>
                             <div class="fld">
                                 <label for="igenyTipus">Mit szeretnél igényelni?</label>
                                 <select id="igenyTipus">
@@ -646,7 +646,7 @@
                             </div>
                             <div class="fld" id="igenyErtekFld">
                                 <label for="igenyErtek" id="igenyErtekLabel">Melyik járművet igényled?</label>
-                                <input type="text" id="igenyErtek" placeholder="Részletek" autocomplete="off">
+                                <input type="text" id="igenyErtek" placeholder="Jármű rendszáma" autocomplete="off">
                             </div>
                             <button class="form-submit" id="igenyKuld">Igénylés beküldése</button>
                             <div class="form-msg" id="igenyMsg"></div>
@@ -706,11 +706,11 @@
                 <!-- ADMIN: Új dolgozó -->
                 <section class="view" id="view-adminUjDolgozo">
                     <div class="form-card">
-                        <h3>Új dolgozó</h3>
+                        <h3>Új felhasználó</h3>
                         <p class="lead">Új felhasználói fiók létrehozása a szolgálathoz.</p>
 
                         <div class="fld">
-                            <label for="ujFn">Bejelentkezési név</label>
+                            <label for="ujFn">Felhasználó név</label>
                             <input type="text" id="ujFn" placeholder="pl. kovacs.bela" autocomplete="off">
                         </div>
                         <div class="fld">
@@ -718,15 +718,15 @@
                             <input type="text" id="ujJelszo" placeholder="Jelszó" autocomplete="off">
                         </div>
                         <div class="fld">
-                            <label for="ujNev">Játékbeli neve</label>
+                            <label for="ujNev">Ingame neve</label>
                             <input type="text" id="ujNev" placeholder="pl. Kovács Béla" autocomplete="off">
                         </div>
                         <div class="fld">
-                            <label for="ujRang">Beosztása</label>
+                            <label for="ujRang">Kompetencia</label>
                             <input type="text" id="ujRang" placeholder="pl. Mentőtiszt" autocomplete="off">
                         </div>
 
-                        <button class="form-submit" id="ujDolgozoKuld">Dolgozó létrehozása</button>
+                        <button class="form-submit" id="ujDolgozoKuld">Account létrehozása</button>
                         <div class="form-msg" id="ujDolgozoMsg"></div>
                     </div>
                 </section>
@@ -742,7 +742,7 @@
                 <section class="view" id="view-adminOsszegzo">
                     <div class="admin-total-row">
                         <div class="stat"><div class="label">Heti jelentések</div><div class="value" id="oJel">–</div></div>
-                        <div class="stat"><div class="label">Heti szolgálati idő</div><div class="value small" id="oPerc">–</div></div>
+                        <div class="stat"><div class="label">Heti szolgálati idő ((perc))</div><div class="value small" id="oPerc">–</div></div>
                         <div class="stat"><div class="label">Heti végösszeg</div><div class="value small" id="oPenz">–</div></div>
                     </div>
 
@@ -751,8 +751,8 @@
                     </div>
 
                     <div class="veszelyzona">
-                        <h4>Veszélyzóna</h4>
-                        <p>Az összes leadott jelentés és szolgálat végleges törlése (minden felhasználóé). Ez nem visszavonható!</p>
+                        <h4>Heti zárás</h4>
+                        <p>Az összes leadott jelentés és szolgálat végleges törlése. Ez nem visszavonható, csak azután törölj, hogy zártál!</p>
                         <button class="btn-mini piros" id="nullazMind">Összes beküldés nullázása</button>
                     </div>
                 </section>
@@ -847,7 +847,7 @@
             try {
                 const adat = await apiHivas({ action: 'listDolgozok' });
                 if (adat.ok && Array.isArray(adat.dolgozok)) {
-                    sel.innerHTML = '<option value="">Válassz társat…</option>';
+                    sel.innerHTML = '<option value="">Társ választása…</option>';
                     adat.dolgozok
                         .filter(d => String(d.felhasznalonev).toLowerCase() !== felhasznalonev.toLowerCase()) // saját magát ne
                         .forEach(d => {
@@ -1009,7 +1009,7 @@
             const adatErtekLabel = document.getElementById('adatErtekLabel');
             const adatErtek = document.getElementById('adatErtek');
             adatTipus.addEventListener('change', function () {
-                const c = { jelszo: 'Új jelszó', felhasznalonev: 'Új felhasználónév', jatekbeli_nev: 'Új játékbeli név' }[adatTipus.value];
+                const c = { jelszo: 'Új jelszó', felhasznalonev: 'Új felhasználónév', jatekbeli_nev: 'InGame név' }[adatTipus.value];
                 adatErtekLabel.textContent = c; adatErtek.placeholder = c; adatErtek.value = '';
             });
 
@@ -1030,7 +1030,7 @@
                 gomb.disabled = true; gomb.textContent = 'Küldés…';
                 try {
                     const adat = await apiHivas({ action: 'modositasKuld', felhasznalonev: felhasznalonev, tipus: tipus, ertek: ertek });
-                    if (adat.ok) uzenet(msg, 'Kérelem elküldve! Az admin fogja elbírálni.', true);
+                    if (adat.ok) uzenet(msg, 'Kérelem elküldve! A vezetőség fogja elbírálni.', true);
                     else uzenet(msg, adat.error || 'Hiba a beküldés során.', false);
                 } catch (err) { uzenet(msg, 'Nem sikerült kapcsolódni a szerverhez.', false); }
                 gomb.disabled = false; gomb.textContent = alapFelirat;
@@ -1065,7 +1065,7 @@
                     if (lista.length === 0) { tart.innerHTML = '<div class="admin-ures">Még nincs kérelmed.</div>'; return; }
                     tart.innerHTML = lista.map(function (k) {
                         return '<div class="admin-card"><div class="fej"><span class="nev">' + htmlEsc(tipusCimke(k.tipus)) + '</span><span class="spacer"></span>' + statuszBadge(k.statusz) + '</div>'
-                            + (k.ertek ? '<div class="kerelem-ertek">Kért érték: <b>' + htmlEsc(k.ertek) + '</b></div>' : '')
+                            + (k.ertek ? '<div class="kerelem-ertek">Kért jelszó: <b>' + htmlEsc(k.ertek) + '</b></div>' : '')
                             + '<div class="kerelem-meta">Beküldve: ' + htmlEsc(k.letrehozva)
                             + (k.statusz !== 'fuggoben' ? ' · Elbírálta: ' + htmlEsc(k.kezelte || '–') + ' (' + htmlEsc(k.elbiralva) + ')' + (k.indok ? ' · Indok: ' + htmlEsc(k.indok) : '') : '')
                             + '</div></div>';
@@ -1105,7 +1105,7 @@
                     tart.innerHTML = lista.map(function (k) {
                         const fuggo = k.statusz === 'fuggoben';
                         return '<div class="admin-card"><div class="fej"><span class="nev">' + esc(k.nev || k.felhasznalonev) + '</span><span class="fn">@' + esc(k.felhasznalonev) + '</span><span class="spacer"></span><span class="badge">' + esc(tipusCimke(k.tipus)) + '</span>' + statuszBadge(k.statusz) + '</div>'
-                            + (k.ertek ? '<div class="kerelem-ertek">Kért érték: <b>' + esc(k.ertek) + '</b></div>' : '')
+                            + (k.ertek ? '<div class="kerelem-ertek">Kért jelszó: <b>' + esc(k.ertek) + '</b></div>' : '')
                             + '<div class="kerelem-meta">Beküldve: ' + esc(k.letrehozva)
                             + (!fuggo ? ' · Elbírálta: ' + esc(k.kezelte || '–') + ' (' + esc(k.elbiralva) + ')' + (k.indok ? ' · Indok: ' + esc(k.indok) : '') : '')
                             + '</div>'
@@ -1182,9 +1182,9 @@
                             + (d.admin ? '<span class="badge">admin</span>' : '')
                             + (d.aktiv ? '<span class="badge zold">aktív</span>' : '<span class="badge piros">letiltva</span>') + '</div>'
                             + '<div class="dolgozo-grid">'
-                            + '<div class="fld"><label>Bejelentkezési név</label><input type="text" class="d-fn" value="' + fn + '"></div>'
-                            + '<div class="fld"><label>Játékbeli neve</label><input type="text" class="d-nev" value="' + esc(d.nev) + '"></div>'
-                            + '<div class="fld"><label>Beosztás</label><input type="text" class="d-rang" value="' + esc(d.rang) + '"></div>'
+                            + '<div class="fld"><label>Felhasználó név</label><input type="text" class="d-fn" value="' + fn + '"></div>'
+                            + '<div class="fld"><label>Ingame neve</label><input type="text" class="d-nev" value="' + esc(d.nev) + '"></div>'
+                            + '<div class="fld"><label>Kompetencia</label><input type="text" class="d-rang" value="' + esc(d.rang) + '"></div>'
                             + '<div class="fld"><label>Új jelszó (üres = marad)</label><input type="text" class="d-jelszo" placeholder="••••••" autocomplete="off"></div>'
                             + '</div>'
                             + '<div class="dolgozo-kapcsolok">'
