@@ -283,6 +283,14 @@
         .form-msg.ok  { background: #e7f7ee; border: 1px solid #b6e6c9; color: #1a7f43; }
         .form-msg.err { background: #fdeaea; border: 1px solid #f4c2c2; color: #c23636; }
 
+        /* Kézikönyv */
+        .kk-lista-elem { cursor: pointer; }
+        .kk-lista-elem:hover { border-color: var(--blue); }
+        .kk-lista-elem .elonezet { font-size: 13px; color: var(--text-muted); margin-top: 6px;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .kk-meta { font-size: 12px; color: var(--text-light); margin: 4px 0 14px; }
+        .kk-tartalom { font-size: 14px; line-height: 1.65; color: var(--text); white-space: pre-wrap; word-break: break-word; }
+
         @media (max-width: 620px) { .calc { grid-template-columns: 1fr; } }
 
         /* ---------- Admin nézetek ---------- */
@@ -461,6 +469,10 @@
                     <button class="menu-item" data-view="adminModositasok" data-title="Adatmódosítások">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                         Adatmódosítások
+                    </button>
+                    <button class="menu-item" data-view="adminKezikonyv" data-title="Kézikönyv kezelés">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>
+                        Kézikönyv kezelés
                     </button>
                 </div>
             </nav>
@@ -661,11 +673,16 @@
 
                 <!-- Kézikönyv -->
                 <section class="view" id="view-kezikonyv">
-                    <div class="empty">
-                        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></div>
-                        <h3>Kézikönyv</h3>
-                        <p>Szabályzatok és protokollok.</p>
-                        <span class="tag">Hamarosan</span>
+                    <div id="kezikonyvLista" class="admin-lista">
+                        <div class="admin-ures">Betöltés…</div>
+                    </div>
+                    <div id="kezikonyvOlvaso" style="display:none;">
+                        <button class="btn-mini" id="kezikonyvVissza">← Vissza a listához</button>
+                        <div class="form-card" style="margin-top:14px;">
+                            <h3 id="kkCim">–</h3>
+                            <div class="kk-meta" id="kkMeta"></div>
+                            <div class="kk-tartalom" id="kkTartalom"></div>
+                        </div>
                     </div>
                 </section>
 
@@ -723,7 +740,18 @@
                         </div>
                         <div class="fld">
                             <label for="ujRang">Kompetencia</label>
-                            <input type="text" id="ujRang" placeholder="pl. Mentőtiszt" autocomplete="off">
+                            <select id="ujRang">
+                                <option value="Regionális vezető">Regionális vezető</option>
+                                <option value="Állomásvezető">Állomásvezető</option>
+                                <option value="Állomásvezető-helyettes">Állomásvezető-helyettes</option>
+                                <option value="Orvos">Orvos</option>
+                                <option value="Vezető mentőtiszt">Vezető mentőtiszt</option>
+                                <option value="Mentőtiszt">Mentőtiszt</option>
+                                <option value="Mentőtechnikus">Mentőtechnikus</option>
+                                <option value="&quot;B+&quot; kompetenciás mentőápoló">"B+" kompetenciás mentőápoló</option>
+                                <option value="&quot;A&quot; kompetenciás mentőápoló">"A" kompetenciás mentőápoló</option>
+                                <option value="Szekundáns" selected>Szekundáns</option>
+                            </select>
                         </div>
 
                         <button class="form-submit" id="ujDolgozoKuld">Account létrehozása</button>
@@ -760,6 +788,29 @@
                 <!-- ADMIN: Adatmódosítások -->
                 <section class="view" id="view-adminModositasok">
                     <div id="adminModositasokTart" class="admin-lista">
+                        <div class="admin-ures">Betöltés…</div>
+                    </div>
+                </section>
+
+                <!-- ADMIN: Kézikönyv kezelés -->
+                <section class="view" id="view-adminKezikonyv">
+                    <div class="form-card" style="margin-bottom:18px;">
+                        <h3 id="kkSzerkCim">Új kézikönyv téma</h3>
+                        <p class="lead">Hozz létre egy témát, amit a dolgozók a Kézikönyv fülön elolvashatnak.</p>
+                        <div class="fld">
+                            <label for="kkFormCim">Cím</label>
+                            <input type="text" id="kkFormCim" placeholder="pl. Szolgálati protokoll" autocomplete="off">
+                        </div>
+                        <div class="fld">
+                            <label for="kkFormTartalom">Tartalom</label>
+                            <textarea id="kkFormTartalom" placeholder="A kézikönyv szövege…"></textarea>
+                        </div>
+                        <input type="hidden" id="kkFormId" value="">
+                        <button class="form-submit" id="kkMent">Létrehozás</button>
+                        <button class="btn-mini" id="kkMegse" style="display:none; margin-left:8px;">Mégse</button>
+                        <div class="form-msg" id="kkFormMsg"></div>
+                    </div>
+                    <div id="adminKezikonyvLista" class="admin-lista">
                         <div class="admin-ures">Betöltés…</div>
                     </div>
                 </section>
@@ -813,6 +864,9 @@
             if (nezet.indexOf('admin') === 0 && typeof adminNezetBetolt === 'function') {
                 adminNezetBetolt(nezet);
             }
+            if (nezet === 'kezikonyv' && typeof kezikonyvBetolt === 'function') {
+                kezikonyvBetolt();
+            }
         });
 
         // --- Kilépés ---
@@ -820,6 +874,49 @@
             sessionStorage.clear();
             window.location.href = 'login.html';
         });
+
+        // ============================================================
+        //  Kézikönyv (felhasználói olvasó)
+        // ============================================================
+        async function kezikonyvBetolt() {
+            const lista = document.getElementById('kezikonyvLista');
+            const olvaso = document.getElementById('kezikonyvOlvaso');
+            olvaso.style.display = 'none';
+            lista.style.display = 'flex';
+            lista.innerHTML = '<div class="admin-ures">Betöltés…</div>';
+            try {
+                const adat = await apiHivas({ action: 'kezikonyvLista', felhasznalonev: felhasznalonev });
+                if (!adat.ok) { lista.innerHTML = '<div class="admin-ures">' + htmlEsc(adat.error || 'Hiba') + '</div>'; return; }
+                const kk = adat.kezikonyvek || [];
+                kezikonyvBetolt._adatok = {};
+                kk.forEach(function (k) { kezikonyvBetolt._adatok[k.id] = k; });
+                if (kk.length === 0) { lista.innerHTML = '<div class="admin-ures">Még nincs kézikönyv téma.</div>'; return; }
+                lista.innerHTML = kk.map(function (k) {
+                    return '<div class="admin-card kk-lista-elem" data-kk-olvas="' + htmlEsc(k.id) + '">'
+                        + '<div class="fej"><span class="nev">' + htmlEsc(k.cim) + '</span></div>'
+                        + '<div class="elonezet">' + htmlEsc(k.tartalom) + '</div></div>';
+                }).join('');
+            } catch (err) { lista.innerHTML = '<div class="admin-ures">Nem sikerült betölteni.</div>'; }
+        }
+
+        (function () {
+            const lista = document.getElementById('kezikonyvLista');
+            const olvaso = document.getElementById('kezikonyvOlvaso');
+            if (!lista) return;
+            lista.addEventListener('click', function (e) {
+                const el = e.target.closest('[data-kk-olvas]'); if (!el) return;
+                const k = (kezikonyvBetolt._adatok || {})[el.dataset.kkOlvas]; if (!k) return;
+                document.getElementById('kkCim').textContent = k.cim;
+                document.getElementById('kkMeta').textContent = 'Frissítve: ' + (k.modositva || k.letrehozva || '');
+                document.getElementById('kkTartalom').textContent = k.tartalom || '';
+                lista.style.display = 'none';
+                olvaso.style.display = 'block';
+            });
+            document.getElementById('kezikonyvVissza').addEventListener('click', function () {
+                olvaso.style.display = 'none';
+                lista.style.display = 'flex';
+            });
+        })();
 
         // ============================================================
         //  Segéd: POST hívás az Apps Script felé
@@ -1091,7 +1188,62 @@
                 else if (nezet === 'adminDolgozok') loadDolgozok();
                 else if (nezet === 'adminOsszegzo') loadOsszegzo();
                 else if (nezet === 'adminModositasok') loadModositasok();
+                else if (nezet === 'adminKezikonyv') loadAdminKezikonyv();
             };
+
+            // ---- Kézikönyv kezelés ----
+            const kkFormCim = document.getElementById('kkFormCim');
+            const kkFormTartalom = document.getElementById('kkFormTartalom');
+            const kkFormId = document.getElementById('kkFormId');
+            const kkMent = document.getElementById('kkMent');
+            const kkMegse = document.getElementById('kkMegse');
+            const kkFormMsg = document.getElementById('kkFormMsg');
+            const kkSzerkCim = document.getElementById('kkSzerkCim');
+
+            function kkUrlapReset() {
+                kkFormId.value = ''; kkFormCim.value = ''; kkFormTartalom.value = '';
+                kkSzerkCim.textContent = 'Új kézikönyv téma';
+                kkMent.textContent = 'Létrehozás';
+                kkMegse.style.display = 'none';
+                kkFormMsg.className = 'form-msg';
+            }
+
+            async function loadAdminKezikonyv() {
+                const tart = document.getElementById('adminKezikonyvLista');
+                tart.innerHTML = '<div class="admin-ures">Betöltés…</div>';
+                try {
+                    const adat = await apiHivas({ action: 'kezikonyvLista', felhasznalonev: felhasznalonev });
+                    if (!adat.ok) { tart.innerHTML = '<div class="admin-ures">' + esc(adat.error || 'Hiba') + '</div>'; return; }
+                    const kk = adat.kezikonyvek || [];
+                    loadAdminKezikonyv._adatok = {};
+                    kk.forEach(function (k) { loadAdminKezikonyv._adatok[k.id] = k; });
+                    if (kk.length === 0) { tart.innerHTML = '<div class="admin-ures">Még nincs kézikönyv téma.</div>'; return; }
+                    tart.innerHTML = kk.map(function (k) {
+                        return '<div class="admin-card"><div class="fej"><span class="nev">' + esc(k.cim) + '</span><span class="spacer"></span>'
+                            + '<button class="btn-mini" data-kk-szerk="' + esc(k.id) + '">Szerkesztés</button>'
+                            + '<button class="btn-mini piros" data-kk-torol="' + esc(k.id) + '">Törlés</button></div>'
+                            + '<div class="kerelem-meta">' + (k.modositva ? 'Frissítve: ' + esc(k.modositva) : 'Létrehozva: ' + esc(k.letrehozva)) + '</div></div>';
+                    }).join('');
+                } catch (err) { tart.innerHTML = '<div class="admin-ures">Nem sikerült betölteni.</div>'; }
+            }
+
+            kkMent.addEventListener('click', async function () {
+                const cim = kkFormCim.value.trim();
+                if (!cim) { uzenet(kkFormMsg, 'Adj meg egy címet.', false); return; }
+                const szerkeszt = kkFormId.value !== '';
+                kkMent.disabled = true; kkMent.textContent = 'Mentés…';
+                try {
+                    const adat = await apiHivas({
+                        action: szerkeszt ? 'kezikonyvModosit' : 'kezikonyvUj',
+                        felhasznalonev: felhasznalonev, id: kkFormId.value, cim: cim, tartalom: kkFormTartalom.value
+                    });
+                    if (adat.ok) { kkUrlapReset(); loadAdminKezikonyv(); uzenet(kkFormMsg, szerkeszt ? 'Módosítva.' : 'Létrehozva.', true); }
+                    else uzenet(kkFormMsg, adat.error || 'Hiba.', false);
+                } catch (err) { uzenet(kkFormMsg, 'Nem sikerült kapcsolódni a szerverhez.', false); }
+                kkMent.disabled = false;
+                kkMent.textContent = kkFormId.value ? 'Módosítás mentése' : 'Létrehozás';
+            });
+            kkMegse.addEventListener('click', function () { kkUrlapReset(); });
 
             // ---- Adatmódosítási kérelmek ----
             async function loadModositasok() {
@@ -1165,6 +1317,17 @@
                 } catch (err) { tart.innerHTML = '<div class="admin-ures">Nem sikerült betölteni.</div>'; }
             }
 
+            // ---- Rangok (Kompetencia) ----
+            const RANGOK = ['Regionális vezető', 'Állomásvezető', 'Állomásvezető-helyettes', 'Orvos', 'Vezető mentőtiszt', 'Mentőtiszt', 'Mentőtechnikus', '"B+" kompetenciás mentőápoló', '"A" kompetenciás mentőápoló', 'Szekundáns'];
+            function rangSelectHTML(cls, aktualis) {
+                aktualis = (aktualis == null) ? '' : String(aktualis);
+                let opts = RANGOK.map(function (r) { return '<option value="' + esc(r) + '"' + (r === aktualis ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('');
+                if (aktualis && RANGOK.indexOf(aktualis) < 0) {
+                    opts = '<option value="' + esc(aktualis) + '" selected>' + esc(aktualis) + ' (egyedi)</option>' + opts;
+                }
+                return '<select class="' + cls + '">' + opts + '</select>';
+            }
+
             // ---- Dolgozók kezelése ----
             async function loadDolgozok() {
                 const tart = document.getElementById('adminDolgozokTart');
@@ -1184,7 +1347,7 @@
                             + '<div class="dolgozo-grid">'
                             + '<div class="fld"><label>Felhasználó név</label><input type="text" class="d-fn" value="' + fn + '"></div>'
                             + '<div class="fld"><label>Ingame neve</label><input type="text" class="d-nev" value="' + esc(d.nev) + '"></div>'
-                            + '<div class="fld"><label>Kompetencia</label><input type="text" class="d-rang" value="' + esc(d.rang) + '"></div>'
+                            + '<div class="fld"><label>Kompetencia</label>' + rangSelectHTML('d-rang', d.rang) + '</div>'
                             + '<div class="fld"><label>Új jelszó (üres = marad)</label><input type="text" class="d-jelszo" placeholder="••••••" autocomplete="off"></div>'
                             + '</div>'
                             + '<div class="dolgozo-kapcsolok">'
@@ -1232,7 +1395,7 @@
                 ujKuld.disabled = true; ujKuld.textContent = 'Létrehozás…';
                 try {
                     const adat = await apiHivas({ action: 'adminUjDolgozo', felhasznalonev: felhasznalonev, uj_felhasznalonev: fn, uj_jelszo: jelszo, uj_nev: nevErt, uj_rang: rang });
-                    if (adat.ok) { uzenet(ujMsg, 'Dolgozó létrehozva: ' + fn, true); ['ujFn', 'ujJelszo', 'ujNev', 'ujRang'].forEach(function (id) { document.getElementById(id).value = ''; }); }
+                    if (adat.ok) { uzenet(ujMsg, 'Dolgozó létrehozva: ' + fn, true); ['ujFn', 'ujJelszo', 'ujNev'].forEach(function (id) { document.getElementById(id).value = ''; }); }
                     else uzenet(ujMsg, adat.error || 'Hiba.', false);
                 } catch (err) { uzenet(ujMsg, 'Nem sikerült kapcsolódni a szerverhez.', false); }
                 ujKuld.disabled = false; ujKuld.textContent = 'Dolgozó létrehozása';
@@ -1240,6 +1403,30 @@
 
             // ---- Delegált események a dinamikus gombokhoz ----
             document.addEventListener('click', async function (e) {
+                // Kézikönyv szerkesztése
+                const kkSzerkBtn = e.target.closest('[data-kk-szerk]');
+                if (kkSzerkBtn) {
+                    const k = (loadAdminKezikonyv._adatok || {})[kkSzerkBtn.dataset.kkSzerk]; if (!k) return;
+                    kkFormId.value = k.id; kkFormCim.value = k.cim; kkFormTartalom.value = k.tartalom || '';
+                    kkSzerkCim.textContent = 'Kézikönyv szerkesztése';
+                    kkMent.textContent = 'Módosítás mentése';
+                    kkMegse.style.display = 'inline-block';
+                    kkFormMsg.className = 'form-msg';
+                    document.getElementById('view-adminKezikonyv').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    return;
+                }
+                // Kézikönyv törlése
+                const kkTorolBtn = e.target.closest('[data-kk-torol]');
+                if (kkTorolBtn) {
+                    if (!confirm('Biztosan törlöd ezt a kézikönyv témát?')) return;
+                    kkTorolBtn.disabled = true;
+                    try {
+                        const adat = await apiHivas({ action: 'kezikonyvTorol', felhasznalonev: felhasznalonev, id: kkTorolBtn.dataset.kkTorol });
+                        if (adat.ok) loadAdminKezikonyv(); else { alert(adat.error || 'Hiba.'); kkTorolBtn.disabled = false; }
+                    } catch (err) { alert('Szerver hiba.'); kkTorolBtn.disabled = false; }
+                    return;
+                }
+
                 // Adatmódosítási kérelem elbírálása
                 const elfogadBtn = e.target.closest('[data-elfogad]');
                 const elutasitBtn = e.target.closest('[data-elutasit]');
