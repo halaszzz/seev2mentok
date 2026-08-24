@@ -1,866 +1,58 @@
-<!DOCTYPE html>
-<html lang="hu">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SEE CITY Mentőszolgálat – Főoldal</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-    <style>
-        :root {
-            --bg:          #f3f6fb;
-            --sidebar:     #ffffff;
-            --card:        #ffffff;
-            --border:      #e3e9f2;
-            --blue:        #2b7de9;
-            --blue-hover:  #1c6ad4;
-            --blue-soft:   #eaf3fe;
-            --blue-ring:   rgba(43, 125, 233, 0.16);
-            --text:        #16233a;
-            --text-muted:  #64748b;
-            --text-light:  #94a3b8;
-            --danger:      #e5484d;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-        }
-
-        .app { display: flex; min-height: 100vh; }
-
-        /* ---------- Oldalsáv ---------- */
-        .sidebar {
-            width: 256px;
-            flex-shrink: 0;
-            background: var(--sidebar);
-            border-right: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            position: sticky;
-            top: 0;
-            height: 100vh;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 20px 20px 18px;
-            border-bottom: 1px solid var(--border);
-        }
-        .brand img { width: 42px; height: 42px; object-fit: contain; }
-        .brand .txt { line-height: 1.25; }
-        .brand .txt b { font-size: 15px; font-weight: 700; display: block; }
-        .brand .txt span { font-size: 12px; color: var(--text-light); }
-
-        .menu { flex: 1; padding: 14px 12px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
-
-        .menu-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 11px 13px;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: 500;
-            color: var(--text-muted);
-            cursor: pointer;
-            border: none;
-            background: none;
-            width: 100%;
-            text-align: left;
-            font-family: inherit;
-            transition: background 0.14s ease, color 0.14s ease;
-        }
-        .menu-item svg { width: 19px; height: 19px; flex-shrink: 0; stroke-width: 2; }
-        .menu-item:hover { background: #f1f5fb; color: var(--text); }
-        .menu-item.active { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
-
-        .menu-divider { height: 1px; background: var(--border); margin: 12px 8px 8px; }
-        .menu-cimke { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-light); padding: 4px 13px 6px; }
-
-        .sidebar-footer { padding: 14px 12px; border-top: 1px solid var(--border); }
-
-        .admin-link {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 13px;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--blue);
-            text-decoration: none;
-            background: var(--blue-soft);
-            margin-bottom: 10px;
-        }
-        .admin-link svg { width: 17px; height: 17px; stroke-width: 2; }
-        .admin-link:hover { background: #dcebfe; }
-
-        .user-row { display: flex; align-items: center; gap: 10px; padding: 6px 6px 10px; }
-        .avatar {
-            width: 36px; height: 36px; border-radius: 50%;
-            background: var(--blue); color: #fff;
-            display: flex; align-items: center; justify-content: center;
-            font-weight: 700; font-size: 15px; flex-shrink: 0;
-        }
-        .user-row .info { line-height: 1.3; overflow: hidden; }
-        .user-row .info .nev { font-size: 13px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
-        .user-row .info .rang { font-size: 12px; color: var(--text-light); }
-
-        .logout {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid var(--border);
-            background: #fff;
-            color: var(--text-muted);
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 600;
-            font-family: inherit;
-            cursor: pointer;
-            transition: border-color 0.14s ease, color 0.14s ease;
-        }
-        .logout:hover { border-color: #f3b9bb; color: var(--danger); }
-
-        /* ---------- Tartalom ---------- */
-        .content { flex: 1; min-width: 0; }
-
-        .content-head {
-            padding: 26px 34px 0;
-        }
-        .content-head h1 { font-size: 26px; font-weight: 700; }
-        .content-head p { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
-
-        .content-body { padding: 24px 34px 40px; }
-
-        /* Áttekintés – diagramok */
-        .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-        .chart-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 18px 20px 20px;
-        }
-        .chart-card h3 { font-size: 14px; font-weight: 600; }
-        .chart-card .sub { font-size: 12px; color: var(--text-light); margin-top: 2px; margin-bottom: 14px; }
-        .chart-wrap { position: relative; height: 220px; }
-
-        /* Áttekintés statisztika kártyák */
-        .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; margin-bottom: 24px; }
-        .stat {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 18px 20px;
-        }
-        .stat .label { font-size: 12px; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600; }
-        .stat .value { font-size: 24px; font-weight: 700; margin-top: 6px; }
-        .stat .value.small { font-size: 18px; }
-
-        .panel {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 24px;
-        }
-        .panel h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
-        .panel p  { font-size: 14px; color: var(--text-muted); }
-
-        /* Üres állapot (Hamarosan) */
-        .empty {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 56px 24px;
-            text-align: center;
-        }
-        .empty .icon {
-            width: 56px; height: 56px; margin: 0 auto 16px;
-            border-radius: 14px; background: var(--blue-soft); color: var(--blue);
-            display: flex; align-items: center; justify-content: center;
-        }
-        .empty .icon svg { width: 28px; height: 28px; stroke-width: 2; }
-        .empty h3 { font-size: 17px; font-weight: 700; }
-        .empty p { font-size: 14px; color: var(--text-muted); margin-top: 6px; }
-        .empty .tag {
-            display: inline-block; margin-top: 16px;
-            font-size: 12px; font-weight: 600; color: var(--blue);
-            background: var(--blue-soft); padding: 5px 12px; border-radius: 999px;
-        }
-
-        /* ---------- Űrlapok (szolgálat / jelentés) ---------- */
-        .form-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 26px 28px;
-            max-width: 620px;
-            margin: 0 auto;
-        }
-        .form-card > h3 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
-        .form-card > .lead { font-size: 13px; color: var(--text-muted); margin-bottom: 22px; }
-
-        .fld { margin-bottom: 18px; }
-        .fld > label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 7px; }
-        .fld input, .fld select, .fld textarea {
-            width: 100%;
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 11px 13px;
-            font-size: 14px;
-            font-family: inherit;
-            color: var(--text);
-            outline: none;
-            transition: border-color 0.14s ease, box-shadow 0.14s ease;
-        }
-        .fld textarea { resize: vertical; min-height: 130px; line-height: 1.5; }
-        .fld input:focus, .fld select:focus, .fld textarea:focus {
-            border-color: var(--blue);
-            box-shadow: 0 0 0 3px var(--blue-ring);
-            background: #fff;
-        }
-        .fld .hint { font-size: 12px; color: var(--text-light); margin-top: 6px; }
-
-        /* Kalkulátor */
-        .calc { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-        .calc-item {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            padding: 12px 14px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            cursor: pointer;
-            user-select: none;
-            transition: border-color 0.14s ease, background 0.14s ease;
-        }
-        .calc-item:hover { border-color: #c9d6ea; }
-        .calc-item.checked { border-color: var(--blue); background: var(--blue-soft); }
-        .calc-item input { width: 17px; height: 17px; accent-color: var(--blue); cursor: pointer; flex-shrink: 0; }
-        .calc-item .nev { font-size: 14px; font-weight: 600; flex: 1; }
-        .calc-item .ar  { font-size: 13px; color: var(--text-muted); font-weight: 500; }
-        .calc-item.checked .ar { color: var(--blue); }
-
-        .calc-total {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 16px;
-            padding: 14px 16px;
-            background: var(--blue-soft);
-            border-radius: 10px;
-        }
-        .calc-total .cimke { font-size: 14px; font-weight: 600; color: var(--text); }
-        .calc-total .ertek { font-size: 20px; font-weight: 700; color: var(--blue); }
-
-        .form-submit {
-            margin-top: 22px;
-            background: var(--blue);
-            color: #fff;
-            border: none;
-            border-radius: 10px;
-            padding: 12px 22px;
-            font-size: 14px;
-            font-weight: 600;
-            font-family: inherit;
-            cursor: pointer;
-            transition: background 0.14s ease;
-        }
-        .form-submit:hover { background: var(--blue-hover); }
-        .form-submit:disabled { opacity: 0.65; cursor: default; }
-
-        .form-msg { margin-top: 16px; font-size: 13px; border-radius: 10px; padding: 11px 14px; display: none; }
-        .form-msg.show { display: block; }
-        .form-msg.ok  { background: #e7f7ee; border: 1px solid #b6e6c9; color: #1a7f43; }
-        .form-msg.err { background: #fdeaea; border: 1px solid #f4c2c2; color: #c23636; }
-
-        /* Kézikönyv */
-        .kk-lista-elem { cursor: pointer; }
-        .kk-lista-elem:hover { border-color: var(--blue); }
-        .kk-lista-elem .elonezet { font-size: 13px; color: var(--text-muted); margin-top: 6px;
-            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .kk-meta { font-size: 12px; color: var(--text-light); margin: 4px 0 14px; }
-        .kk-tartalom { font-size: 14px; line-height: 1.65; color: var(--text); white-space: pre-wrap; word-break: break-word; }
-
-        @media (max-width: 620px) { .calc { grid-template-columns: 1fr; } }
-
-        /* ---------- Admin nézetek ---------- */
-        .admin-lista { display: flex; flex-direction: column; gap: 16px; max-width: 920px; }
-
-        .admin-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 18px 20px;
-        }
-        .admin-card .fej {
-            display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
-        }
-        .admin-card .fej .nev { font-size: 15px; font-weight: 700; }
-        .admin-card .fej .fn { font-size: 12px; color: var(--text-light); }
-        .admin-card .fej .spacer { flex: 1; }
-
-        .badge {
-            font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
-            background: var(--blue-soft); color: var(--blue);
-        }
-        .badge.szurke { background: #eef1f6; color: var(--text-muted); }
-        .badge.zold  { background: #e7f7ee; color: #1a7f43; }
-        .badge.piros { background: #fdeaea; color: #c23636; }
-        .badge.sarga { background: #fef3e2; color: #b7791f; }
-
-        /* Aloldali fülek (Adatmódosítás) */
-        .subtabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
-        .subtab {
-            border: 1px solid var(--border); background: #fff; color: var(--text-muted);
-            border-radius: 999px; padding: 8px 16px; font-size: 13px; font-weight: 600;
-            cursor: pointer; font-family: inherit; transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
-        }
-        .subtab:hover { border-color: #c9d6ea; color: var(--text); }
-        .subtab.active { background: var(--blue); border-color: var(--blue); color: #fff; }
-
-        /* Kérelem kártya extra tartalma */
-        .kerelem-ertek { font-size: 14px; color: var(--text); margin: 4px 0 10px; }
-        .kerelem-ertek b { font-weight: 600; }
-        .kerelem-meta { font-size: 12px; color: var(--text-muted); }
-        .kerelem-dontes { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
-        .kerelem-dontes input {
-            flex: 1; min-width: 160px; background: #f8fafc; border: 1px solid var(--border);
-            border-radius: 8px; padding: 8px 11px; font-size: 13px; font-family: inherit;
-        }
-
-        table.admin-tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
-        table.admin-tabla th {
-            text-align: left; font-weight: 600; color: var(--text-light);
-            font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px;
-            padding: 8px 10px; border-bottom: 1px solid var(--border);
-        }
-        table.admin-tabla td { padding: 9px 10px; border-bottom: 1px solid #f1f4f9; vertical-align: middle; }
-        table.admin-tabla tr:last-child td { border-bottom: none; }
-        table.admin-tabla a { color: var(--blue); text-decoration: none; }
-        table.admin-tabla a:hover { text-decoration: underline; }
-
-        .btn-mini {
-            border: 1px solid var(--border); background: #fff; color: var(--text-muted);
-            border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600;
-            font-family: inherit; cursor: pointer; transition: all 0.14s ease;
-        }
-        .btn-mini:hover { border-color: #c9d6ea; color: var(--text); }
-        .btn-mini.kek { background: var(--blue); border-color: var(--blue); color: #fff; }
-        .btn-mini.kek:hover { background: var(--blue-hover); }
-        .btn-mini.piros { border-color: #f3b9bb; color: var(--danger); }
-        .btn-mini.piros:hover { background: #fdeaea; }
-
-        /* Dolgozó kezelő kártya rács */
-        .dolgozo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
-        .dolgozo-grid .fld { margin-bottom: 0; }
-        .dolgozo-kapcsolok { display: flex; gap: 18px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
-        .kapcsolo { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; cursor: pointer; }
-        .kapcsolo input { width: 16px; height: 16px; accent-color: var(--blue); }
-        .admin-gombsor { display: flex; gap: 10px; }
-
-        .admin-total-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; max-width: 920px; }
-
-        .veszelyzona {
-            border: 1px solid #f3c6c6; background: #fdf5f5; border-radius: 12px;
-            padding: 16px 18px; margin-top: 8px; max-width: 920px;
-        }
-        .veszelyzona h4 { font-size: 13px; font-weight: 700; color: #c23636; margin-bottom: 4px; }
-        .veszelyzona p { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
-
-        .admin-ures { color: var(--text-muted); font-size: 14px; padding: 30px 0; text-align: center; }
-
-        @media (max-width: 620px) { .dolgozo-grid, .admin-total-row { grid-template-columns: 1fr; } }
-
-        .view { display: none; }
-        .view.active { display: block; }
-
-        /* ---------- Mobil ---------- */
-        @media (max-width: 860px) {
-            .app { flex-direction: column; }
-            .sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
-            .menu { flex-direction: row; overflow-x: auto; padding: 10px; gap: 6px; }
-            .menu-item { white-space: nowrap; width: auto; }
-            .sidebar-footer { display: flex; align-items: center; gap: 12px; }
-            .sidebar-footer .admin-link { margin-bottom: 0; }
-            .user-row { flex: 1; padding: 0; }
-            .logout { width: auto; padding: 10px 16px; }
-            .content-head { padding: 22px 18px 0; }
-            .content-body { padding: 18px; }
-            .charts { grid-template-columns: 1fr; }
-        }
-    </style>
-</head>
-<body>
-    <div class="app">
-        <!-- Oldalsáv -->
-        <aside class="sidebar">
-            <div class="brand">
-                <img src="kepek/omszlogo.png" alt="logó">
-                <div class="txt">
-                    <b>SEE CITY</b>
-                    <span>Mentőszolgálat</span>
-                </div>
-            </div>
-
-            <nav class="menu" id="menu">
-                <button class="menu-item active" data-view="attekintes" data-title="Áttekintés">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+<!DOCTYPE html><html lang="hu"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>SEE CITY Mentőszolgálat – Főoldal</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script><style>:root{--bg:#f3f6fb;--sidebar:#ffffff;--card:#ffffff;--border:#e3e9f2;--blue:#2b7de9;--blue-hover:#1c6ad4;--blue-soft:#eaf3fe;--blue-ring:rgba(43,125,233,0.16);--text:#16233a;--text-muted:#64748b;--text-light:#94a3b8;--danger:#e5484d}*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}.app{display:flex;min-height:100vh}.sidebar{width:256px;flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}.brand{display:flex;align-items:center;gap:12px;padding:20px 20px 18px;border-bottom:1px solid var(--border)}.brand img{width:42px;height:42px;object-fit:contain}.brand .txt{line-height:1.25}.brand .txt b{font-size:15px;font-weight:700;display:block}.brand .txt span{font-size:12px;color:var(--text-light)}.menu{flex:1;padding:14px 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}.menu-item{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:10px;font-size:14px;font-weight:500;color:var(--text-muted);cursor:pointer;border:none;background:none;width:100%;text-align:left;font-family:inherit;transition:background 0.14s ease,color 0.14s ease}.menu-item svg{width:19px;height:19px;flex-shrink:0;stroke-width:2}.menu-item:hover{background:#f1f5fb;color:var(--text)}.menu-item.active{background:var(--blue-soft);color:var(--blue);font-weight:600}.menu-divider{height:1px;background:var(--border);margin:12px 8px 8px}.menu-cimke{font-size:11px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--text-light);padding:4px 13px 6px}.sidebar-footer{padding:14px 12px;border-top:1px solid var(--border)}.admin-link{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:10px;font-size:13px;font-weight:600;color:var(--blue);text-decoration:none;background:var(--blue-soft);margin-bottom:10px}.admin-link svg{width:17px;height:17px;stroke-width:2}.admin-link:hover{background:#dcebfe}.user-row{display:flex;align-items:center;gap:10px;padding:6px 6px 10px}.avatar{width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0}.user-row .info{line-height:1.3;overflow:hidden}.user-row .info .nev{font-size:13px;font-weight:600;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.user-row .info .rang{font-size:12px;color:var(--text-light)}.logout{width:100%;padding:10px;border:1px solid var(--border);background:#fff;color:var(--text-muted);border-radius:10px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;transition:border-color 0.14s ease,color 0.14s ease}.logout:hover{border-color:#f3b9bb;color:var(--danger)}.content{flex:1;min-width:0}.content-head{padding:26px 34px 0}.content-head h1{font-size:26px;font-weight:700}.content-head p{font-size:14px;color:var(--text-muted);margin-top:4px}.content-body{padding:24px 34px 40px}.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}.chart-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px 20px}.chart-card h3{font-size:14px;font-weight:600}.chart-card .sub{font-size:12px;color:var(--text-light);margin-top:2px;margin-bottom:14px}.chart-wrap{position:relative;height:220px}.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-bottom:24px}.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px}.stat .label{font-size:12px;color:var(--text-light);text-transform:uppercase;letter-spacing:0.4px;font-weight:600}.stat .value{font-size:24px;font-weight:700;margin-top:6px}.stat .value.small{font-size:18px}.panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px}.panel h3{font-size:15px;font-weight:600;margin-bottom:6px}.panel p{font-size:14px;color:var(--text-muted)}.empty{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:56px 24px;text-align:center}.empty .icon{width:56px;height:56px;margin:0 auto 16px;border-radius:14px;background:var(--blue-soft);color:var(--blue);display:flex;align-items:center;justify-content:center}.empty .icon svg{width:28px;height:28px;stroke-width:2}.empty h3{font-size:17px;font-weight:700}.empty p{font-size:14px;color:var(--text-muted);margin-top:6px}.empty .tag{display:inline-block;margin-top:16px;font-size:12px;font-weight:600;color:var(--blue);background:var(--blue-soft);padding:5px 12px;border-radius:999px}.form-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px 28px;max-width:620px;margin:0 auto}.form-card>h3{font-size:17px;font-weight:700;margin-bottom:4px}.form-card>.lead{font-size:13px;color:var(--text-muted);margin-bottom:22px}.fld{margin-bottom:18px}.fld>label{display:block;font-size:13px;font-weight:600;color:var(--text);margin-bottom:7px}.fld input,.fld select,.fld textarea{width:100%;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:11px 13px;font-size:14px;font-family:inherit;color:var(--text);outline:none;transition:border-color 0.14s ease,box-shadow 0.14s ease}.fld textarea{resize:vertical;min-height:130px;line-height:1.5}.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-ring);background:#fff}.fld .hint{font-size:12px;color:var(--text-light);margin-top:6px}.calc{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.calc-item{display:flex;align-items:center;gap:11px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;cursor:pointer;user-select:none;transition:border-color 0.14s ease,background 0.14s ease}.calc-item:hover{border-color:#c9d6ea}.calc-item.checked{border-color:var(--blue);background:var(--blue-soft)}.calc-item input{width:17px;height:17px;accent-color:var(--blue);cursor:pointer;flex-shrink:0}.calc-item .nev{font-size:14px;font-weight:600;flex:1}.calc-item .ar{font-size:13px;color:var(--text-muted);font-weight:500}.calc-item.checked .ar{color:var(--blue)}.calc-total{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding:14px 16px;background:var(--blue-soft);border-radius:10px}.calc-total .cimke{font-size:14px;font-weight:600;color:var(--text)}.calc-total .ertek{font-size:20px;font-weight:700;color:var(--blue)}.form-submit{margin-top:22px;background:var(--blue);color:#fff;border:none;border-radius:10px;padding:12px 22px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;transition:background 0.14s ease}.form-submit:hover{background:var(--blue-hover)}.form-submit:disabled{opacity:0.65;cursor:default}.form-msg{margin-top:16px;font-size:13px;border-radius:10px;padding:11px 14px;display:none}.form-msg.show{display:block}.form-msg.ok{background:#e7f7ee;border:1px solid #b6e6c9;color:#1a7f43}.form-msg.err{background:#fdeaea;border:1px solid #f4c2c2;color:#c23636}.kk-lista-elem{cursor:pointer}.kk-lista-elem:hover{border-color:var(--blue)}.kk-lista-elem .elonezet{font-size:13px;color:var(--text-muted);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.kk-meta{font-size:12px;color:var(--text-light);margin:4px 0 14px}.kk-tartalom{font-size:14px;line-height:1.65;color:var(--text);white-space:pre-wrap;word-break:break-word}@media (max-width:620px){.calc{grid-template-columns:1fr}}.admin-lista{display:flex;flex-direction:column;gap:16px;max-width:920px}.admin-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px}.admin-card .fej{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}.admin-card .fej .nev{font-size:15px;font-weight:700}.admin-card .fej .fn{font-size:12px;color:var(--text-light)}.admin-card .fej .spacer{flex:1}.badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--blue-soft);color:var(--blue)}.badge.szurke{background:#eef1f6;color:var(--text-muted)}.badge.zold{background:#e7f7ee;color:#1a7f43}.badge.piros{background:#fdeaea;color:#c23636}.badge.sarga{background:#fef3e2;color:#b7791f}.subtabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}.subtab{border:1px solid var(--border);background:#fff;color:var(--text-muted);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:background 0.14s ease,color 0.14s ease,border-color 0.14s ease}.subtab:hover{border-color:#c9d6ea;color:var(--text)}.subtab.active{background:var(--blue);border-color:var(--blue);color:#fff}.kerelem-ertek{font-size:14px;color:var(--text);margin:4px 0 10px}.kerelem-ertek b{font-weight:600}.kerelem-meta{font-size:12px;color:var(--text-muted)}.kerelem-dontes{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}.kerelem-dontes input{flex:1;min-width:160px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:8px 11px;font-size:13px;font-family:inherit}table.admin-tabla{width:100%;border-collapse:collapse;font-size:13px}table.admin-tabla th{text-align:left;font-weight:600;color:var(--text-light);font-size:11px;text-transform:uppercase;letter-spacing:0.4px;padding:8px 10px;border-bottom:1px solid var(--border)}table.admin-tabla td{padding:9px 10px;border-bottom:1px solid #f1f4f9;vertical-align:middle}table.admin-tabla tr:last-child td{border-bottom:none}table.admin-tabla a{color:var(--blue);text-decoration:none}table.admin-tabla a:hover{text-decoration:underline}.btn-mini{border:1px solid var(--border);background:#fff;color:var(--text-muted);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;transition:all 0.14s ease}.btn-mini:hover{border-color:#c9d6ea;color:var(--text)}.btn-mini.kek{background:var(--blue);border-color:var(--blue);color:#fff}.btn-mini.kek:hover{background:var(--blue-hover)}.btn-mini.piros{border-color:#f3b9bb;color:var(--danger)}.btn-mini.piros:hover{background:#fdeaea}.dolgozo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}.dolgozo-grid .fld{margin-bottom:0}.dolgozo-kapcsolok{display:flex;gap:18px;align-items:center;margin-bottom:14px;flex-wrap:wrap}.kapcsolo{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;cursor:pointer}.kapcsolo input{width:16px;height:16px;accent-color:var(--blue)}.admin-gombsor{display:flex;gap:10px}.admin-total-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px;max-width:920px}.veszelyzona{border:1px solid #f3c6c6;background:#fdf5f5;border-radius:12px;padding:16px 18px;margin-top:8px;max-width:920px}.veszelyzona h4{font-size:13px;font-weight:700;color:#c23636;margin-bottom:4px}.veszelyzona p{font-size:12px;color:var(--text-muted);margin-bottom:12px}.admin-ures{color:var(--text-muted);font-size:14px;padding:30px 0;text-align:center}@media (max-width:620px){.dolgozo-grid,.admin-total-row{grid-template-columns:1fr}}.view{display:none}.view.active{display:block}@media (max-width:860px){.app{flex-direction:column}.sidebar{width:100%;height:auto;position:static;border-right:none;border-bottom:1px solid var(--border)}.menu{flex-direction:row;overflow-x:auto;padding:10px;gap:6px}.menu-item{white-space:nowrap;width:auto}.sidebar-footer{display:flex;align-items:center;gap:12px}.sidebar-footer .admin-link{margin-bottom:0}.user-row{flex:1;padding:0}.logout{width:auto;padding:10px 16px}.content-head{padding:22px 18px 0}.content-body{padding:18px}.charts{grid-template-columns:1fr}}</style></head><body><div class="app"><aside class="sidebar"><div class="brand"><img src="kepek/omszlogo.png" decoding="async" alt="logó"><div class="txt"><b>SEE CITY</b><span>Mentőszolgálat</span></div></div><nav class="menu" id="menu"><button class="menu-item active" data-view="attekintes" data-title="Áttekintés"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
                     Áttekintés
-                </button>
-                <button class="menu-item" data-view="szolgalat" data-title="Szolgálat leadás">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                </button><button class="menu-item" data-view="szolgalat" data-title="Szolgálat leadás"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
                     Szolgálat leadás
-                </button>
-                <button class="menu-item" data-view="jelentes" data-title="Jelentés leadás">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                </button><button class="menu-item" data-view="jelentes" data-title="Jelentés leadás"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                     Jelentés leadás
-                </button>
-                <button class="menu-item" data-view="adatmodositas" data-title="Adatmódosítás">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
+                </button><button class="menu-item" data-view="adatmodositas" data-title="Adatmódosítás"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
                     Adatmódosítás
-                </button>
-                <button class="menu-item" data-view="kezikonyv" data-title="Kézikönyv">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>
+                </button><button class="menu-item" data-view="kezikonyv" data-title="Kézikönyv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>
                     Kézikönyv
-                </button>
-                <button class="menu-item" data-view="vizsgak" data-title="Vizsgák">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/><line x1="22" y1="10" x2="22" y2="15"/></svg>
+                </button><button class="menu-item" data-view="vizsgak" data-title="Vizsgák"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/><line x1="22" y1="10" x2="22" y2="15"/></svg>
                     Vizsgák
-                </button>
-                <button class="menu-item" data-view="beallitasok" data-title="Beállítások">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button><button class="menu-item" data-view="beallitasok" data-title="Beállítások"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                     Beállítások
-                </button>
-
-                <!-- ADMIN szakasz (csak admin joggal látszik) -->
-                <div class="menu-admin" id="menuAdmin" style="display:none;">
-                    <div class="menu-divider"></div>
-                    <div class="menu-cimke">Admin</div>
-                    <button class="menu-item" data-view="adminJelentesek" data-title="Leadott jelentések">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                </button><div class="menu-admin" id="menuAdmin" style="display:none;"><div class="menu-divider"></div><div class="menu-cimke">Admin</div><button class="menu-item" data-view="adminJelentesek" data-title="Leadott jelentések"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                         Leadott jelentések
-                    </button>
-                    <button class="menu-item" data-view="adminSzolgalat" data-title="Szolgálati percek">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                    </button><button class="menu-item" data-view="adminSzolgalat" data-title="Szolgálati percek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
                         Szolgálati percek
-                    </button>
-                    <button class="menu-item" data-view="adminUjDolgozo" data-title="Új dolgozó">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                    </button><button class="menu-item" data-view="adminUjDolgozo" data-title="Új dolgozó"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
                         Új dolgozó
-                    </button>
-                    <button class="menu-item" data-view="adminDolgozok" data-title="Dolgozók kezelése">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </button><button class="menu-item" data-view="adminDolgozok" data-title="Dolgozók kezelése"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                         Dolgozók kezelése
-                    </button>
-                    <button class="menu-item" data-view="adminOsszegzo" data-title="Összegző">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    </button><button class="menu-item" data-view="adminOsszegzo" data-title="Összegző"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                         Összegző
-                    </button>
-                    <button class="menu-item" data-view="adminModositasok" data-title="Adatmódosítások">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    </button><button class="menu-item" data-view="adminModositasok" data-title="Adatmódosítások"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                         Adatmódosítások
-                    </button>
-                    <button class="menu-item" data-view="adminKezikonyv" data-title="Kézikönyv kezelés">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>
+                    </button><button class="menu-item" data-view="adminKezikonyv" data-title="Kézikönyv kezelés"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>
                         Kézikönyv kezelés
-                    </button>
-                </div>
-            </nav>
-
-            <div class="sidebar-footer">
-                <div class="user-row">
-                    <div class="avatar" id="avatar">T</div>
-                    <div class="info">
-                        <div class="nev" id="userNev">–</div>
-                        <div class="rang" id="userRang">–</div>
-                    </div>
-                </div>
-                <button class="logout" id="kilepesGomb">Kilépés</button>
-            </div>
-        </aside>
-
-        <!-- Tartalom -->
-        <main class="content">
-            <div class="content-head">
-                <h1 id="viewTitle">Áttekintés</h1>
-                <p id="viewSub">SEE CITY Mentőszolgálat · belső frakció felület</p>
-            </div>
-
-            <div class="content-body">
-                <!-- Áttekintés -->
-                <section class="view active" id="view-attekintes">
-                    <div class="charts">
-                        <div class="chart-card">
-                            <h3>Heti jelentéseim</h3>
-                            <div class="sub">Saját leadott jelentések a héten (naponta)</div>
-                            <div class="chart-wrap"><canvas id="chartSajat"></canvas></div>
-                        </div>
-                        <div class="chart-card">
-                            <h3>Heti szolgálat ideje</h3>
-                            <div class="sub">Saját szolgálati idő a héten (naponta, perc)</div>
-                            <div class="chart-wrap"><canvas id="chartSzolg"></canvas></div>
-                        </div>
-                    </div>
-
-                    <div class="stats">
-                        <div class="stat">
-                            <div class="label">Név</div>
-                            <div class="value small" id="statNev">–</div>
-                        </div>
-                        <div class="stat">
-                            <div class="label">Rang</div>
-                            <div class="value small" id="statRang">–</div>
-                        </div>
-                        <div class="stat">
-                            <div class="label">Jelentések</div>
-                            <div class="value" id="sumJelentes">–</div>
-                        </div>
-                        <div class="stat">
-                            <div class="label">Szolgálati idő</div>
-                            <div class="value small" id="sumPerc">–</div>
-                        </div>
-                        <div class="stat">
-                            <div class="label">Végösszeg</div>
-                            <div class="value small" id="sumPenz">–</div>
-                        </div>
-                    </div>
-
-                    <div class="panel">
-                        <h3>Üdvözlünk a belső rendszerben</h3>
-                        <p>Jelenleg az oldal BETA verzióban fut, ezért lehetnek hibák benne.</p>
-                    </div>
-                </section>
-
-                <!-- Szolgálat leadás -->
-                <section class="view" id="view-szolgalat">
-                    <div class="form-card">
-                        <h3>Szolgálat leadása</h3>
-                        <p class="lead">Add meg a szolgálatba lépés és leadás időpontját, csak console-ból kimásolt rádiózással fogadjuk el a szolgálatot.</p>
-
-                        <div class="fld">
-                            <label for="szolgKezdes">Szolgálatba lépés (ÉV/HÓNAP/NAP – ÓRA/PERC)</label>
-                            <input type="text" id="szolgKezdes" placeholder="2026/07/05 - 14:30" autocomplete="off">
-                        </div>
-
-                        <div class="fld">
-                            <label for="szolgVege">Szolgálat leadása (ÉV/HÓNAP/NAP – ÓRA/PERC)</label>
-                            <input type="text" id="szolgVege" placeholder="2026/07/05 - 18:00" autocomplete="off">
-                        </div>
-
-                        <div class="fld">
-                            <label for="szolgKonzol">Konzol napló</label>
-                            <textarea id="szolgKonzol" placeholder="Ide illeszd be a konzolból a sorokat…"></textarea>
-                            <div class="hint">Hosszabb, több soros szöveg is beilleszthető.</div>
-                        </div>
-
-                        <button class="form-submit" id="szolgKuld">Szolgálat leadása</button>
-                        <div class="form-msg" id="szolgMsg"></div>
-                    </div>
-                </section>
-
-                <!-- Jelentés leadás -->
-                <section class="view" id="view-jelentes">
-                    <div class="form-card">
-                        <h3>Jelentés leadása</h3>
-                        <p class="lead">10.000$/Jelentés. LVL 1-2 NEM kap ticketet, de ugyanúgy lelehet adni a jelentést. LVL 25 felett 125% - LVL 50 felett 150%-os szorzóval kell kiállítani a ticketet.</p>
-
-                        <div class="fld">
-                            <label for="jBeteg">Beteg neve</label>
-                            <input type="text" id="jBeteg" placeholder="Beteg neve">
-                        </div>
-
-                        <div class="fld">
-                            <label for="jTars">Társ neve</label>
-                            <select id="jTars">
-                                <option value="">Betöltés…</option>
-                            </select>
-                            <div class="hint">Csak abban az esetben szükséges társat választnai, ha többen voltak egy egységben. Másnál nem kerül felírásra a jelentés akkor se, ha megvan adva mint társ.</div>
-                        </div>
-
-                        <div class="fld">
-                            <label>Kalkulátor</label>
-                            <div class="calc" id="calc">
-                                <label class="calc-item"><input type="checkbox" data-ar="10000"><span class="nev">VONULÁS</span><span class="ar">10 000 $</span></label>
-                                <label class="calc-item"><input type="checkbox" data-ar="5000"><span class="nev">VIZSGÁLAT</span><span class="ar">5 000 $</span></label>
-                                <label class="calc-item"><input type="checkbox" data-ar="6000"><span class="nev">VÉGTAGGIPSZ</span><span class="ar">6 000 $</span></label>
-                                <label class="calc-item"><input type="checkbox" data-ar="4000"><span class="nev">GOLYÓ</span><span class="ar">4 000 $</span></label>
-                                <label class="calc-item"><input type="checkbox" data-ar="25000"><span class="nev">TÉVES HÍVÁS</span><span class="ar">25 000 $</span></label>
-                                <label class="calc-item"><input type="checkbox" data-ar="0"><span class="nev">ELHUNYT</span><span class="ar">0 $</span></label>
-                            </div>
-                            <div class="calc-total">
-                                <span class="cimke">Végösszeg</span>
-                                <span class="ertek"><span id="jOsszeg">0</span> $</span>
-                            </div>
-                        </div>
-
-                        <div class="fld">
-                            <label for="jImgur">Imgur link</label>
-                            <input type="url" id="jImgur" placeholder="https://imgur.com/...">
-                        </div>
-
-                        <button class="form-submit" id="jKuld">Jelentés leadása</button>
-                        <div class="form-msg" id="jMsg"></div>
-                    </div>
-                </section>
-
-                <!-- Adatmódosítás -->
-                <section class="view" id="view-adatmodositas">
-                    <div class="subtabs" id="modSubtabs">
-                        <button class="subtab active" data-sub="modAdat">Adatmódosítás</button>
-                        <button class="subtab" data-sub="modIgeny">Igénylések</button>
-                        <button class="subtab" data-sub="modElozmeny">Kérelmeim</button>
-                    </div>
-
-                    <!-- Adatmódosítás -->
-                    <div class="subview" id="sub-modAdat">
-                        <div class="form-card">
-                            <h3>Adatmódosítás</h3>
-                            <p class="lead">A kérelmet a vezetőség hagyja jóvá – a változás csak elfogadás után lép életbe.</p>
-                            <div class="fld">
-                                <label for="adatTipus">Mit szeretnél módosítani?</label>
-                                <select id="adatTipus">
-                                    <option value="jelszo">Új jelszó</option>
-                                    <option value="felhasznalonev">Felhasználónév módosítás</option>
-                                    <option value="jatekbeli_nev">InGame módosítás</option>
-                                </select>
-                            </div>
-                            <div class="fld">
-                                <label for="adatErtek" id="adatErtekLabel">Új jelszó</label>
-                                <input type="text" id="adatErtek" placeholder="Új jelszó" autocomplete="off">
-                            </div>
-                            <button class="form-submit" id="adatKuld">Kérelem beküldése</button>
-                            <div class="form-msg" id="adatMsg"></div>
-                        </div>
-                    </div>
-
-                    <!-- Igénylések -->
-                    <div class="subview" id="sub-modIgeny" style="display:none;">
-                        <div class="form-card">
-                            <h3>Igénylések</h3>
-                            <p class="lead">Jármű, jelvény vagy admin jog igénylése. A vezetőség bírálja el.</p>
-                            <div class="fld">
-                                <label for="igenyTipus">Mit szeretnél igényelni?</label>
-                                <select id="igenyTipus">
-                                    <option value="jarmu">Új jármű</option>
-                                    <option value="jelveny">Új jelvény</option>
-                                    <option value="admin">Admin jog</option>
-                                </select>
-                            </div>
-                            <div class="fld" id="igenyErtekFld">
-                                <label for="igenyErtek" id="igenyErtekLabel">Melyik járművet igényled?</label>
-                                <input type="text" id="igenyErtek" placeholder="Jármű rendszáma" autocomplete="off">
-                            </div>
-                            <button class="form-submit" id="igenyKuld">Igénylés beküldése</button>
-                            <div class="form-msg" id="igenyMsg"></div>
-                        </div>
-                    </div>
-
-                    <!-- Kérelmeim (előzmény) -->
-                    <div class="subview" id="sub-modElozmeny" style="display:none;">
-                        <div id="sajatKerelmekTart" class="admin-lista"><div class="admin-ures">Betöltés…</div></div>
-                    </div>
-                </section>
-
-                <!-- Kézikönyv -->
-                <section class="view" id="view-kezikonyv">
-                    <div id="kezikonyvLista" class="admin-lista">
-                        <div class="admin-ures">Betöltés…</div>
-                    </div>
-                    <div id="kezikonyvOlvaso" style="display:none;">
-                        <button class="btn-mini" id="kezikonyvVissza">← Vissza a listához</button>
-                        <div class="form-card" style="margin-top:14px;">
-                            <h3 id="kkCim">–</h3>
-                            <div class="kk-meta" id="kkMeta"></div>
-                            <div class="kk-tartalom" id="kkTartalom"></div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Vizsgák -->
-                <section class="view" id="view-vizsgak">
-                    <div class="empty">
-                        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/></svg></div>
-                        <h3>Vizsgák</h3>
-                        <p>Vizsgák és képzések nyilvántartása.</p>
-                        <span class="tag">Hamarosan</span>
-                    </div>
-                </section>
-
-                <!-- Beállítások -->
-                <section class="view" id="view-beallitasok">
-                    <div class="empty">
-                        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></div>
-                        <h3>Beállítások</h3>
-                        <p>Fiók- és rendszerbeállítások.</p>
-                        <span class="tag">Hamarosan</span>
-                    </div>
-                </section>
-
-                <!-- ADMIN: Leadott jelentések -->
-                <section class="view" id="view-adminJelentesek">
-                    <div id="adminJelentesekTart" class="admin-lista">
-                        <div class="admin-ures">Betöltés…</div>
-                    </div>
-                </section>
-
-                <!-- ADMIN: Szolgálati percek -->
-                <section class="view" id="view-adminSzolgalat">
-                    <div id="adminSzolgalatTart" class="admin-lista">
-                        <div class="admin-ures">Betöltés…</div>
-                    </div>
-                </section>
-
-                <!-- ADMIN: Új dolgozó -->
-                <section class="view" id="view-adminUjDolgozo">
-                    <div class="form-card">
-                        <h3>Új felhasználó</h3>
-                        <p class="lead">Új felhasználói fiók létrehozása a szolgálathoz.</p>
-
-                        <div class="fld">
-                            <label for="ujFn">Felhasználó név</label>
-                            <input type="text" id="ujFn" placeholder="pl. kovacs.bela" autocomplete="off">
-                        </div>
-                        <div class="fld">
-                            <label for="ujJelszo">Jelszó</label>
-                            <input type="text" id="ujJelszo" placeholder="Jelszó" autocomplete="off">
-                        </div>
-                        <div class="fld">
-                            <label for="ujNev">Ingame neve</label>
-                            <input type="text" id="ujNev" placeholder="pl. Kovács Béla" autocomplete="off">
-                        </div>
-                        <div class="fld">
-                            <label for="ujRang">Kompetencia</label>
-                            <select id="ujRang">
-                                <option value="Regionális vezető">Regionális vezető</option>
-                                <option value="Állomásvezető">Állomásvezető</option>
-                                <option value="Állomásvezető-helyettes">Állomásvezető-helyettes</option>
-                                <option value="Orvos">Orvos</option>
-                                <option value="Vezető mentőtiszt">Vezető mentőtiszt</option>
-                                <option value="Mentőtiszt">Mentőtiszt</option>
-                                <option value="Mentőtechnikus">Mentőtechnikus</option>
-                                <option value="&quot;B+&quot; kompetenciás mentőápoló">"B+" kompetenciás mentőápoló</option>
-                                <option value="&quot;A&quot; kompetenciás mentőápoló">"A" kompetenciás mentőápoló</option>
-                                <option value="Szekundáns" selected>Szekundáns</option>
-                            </select>
-                        </div>
-
-                        <button class="form-submit" id="ujDolgozoKuld">Account létrehozása</button>
-                        <div class="form-msg" id="ujDolgozoMsg"></div>
-                    </div>
-                </section>
-
-                <!-- ADMIN: Dolgozók kezelése -->
-                <section class="view" id="view-adminDolgozok">
-                    <div id="adminDolgozokTart" class="admin-lista">
-                        <div class="admin-ures">Betöltés…</div>
-                    </div>
-                </section>
-
-                <!-- ADMIN: Összegző -->
-                <section class="view" id="view-adminOsszegzo">
-                    <div class="admin-total-row">
-                        <div class="stat"><div class="label">Heti jelentések</div><div class="value" id="oJel">–</div></div>
-                        <div class="stat"><div class="label">Heti szolgálati idő ((perc))</div><div class="value small" id="oPerc">–</div></div>
-                        <div class="stat"><div class="label">Heti végösszeg</div><div class="value small" id="oPenz">–</div></div>
-                    </div>
-
-                    <div id="adminOsszegzoTart" class="admin-lista">
-                        <div class="admin-ures">Betöltés…</div>
-                    </div>
-
-                    <div class="veszelyzona">
-                        <h4>Heti zárás</h4>
-                        <p>Az összes leadott jelentés és szolgálat végleges törlése. Ez nem visszavonható, csak azután törölj, hogy zártál!</p>
-                        <button class="btn-mini piros" id="nullazMind">Összes beküldés nullázása</button>
-                    </div>
-                </section>
-
-                <!-- ADMIN: Adatmódosítások -->
-                <section class="view" id="view-adminModositasok">
-                    <div id="adminModositasokTart" class="admin-lista">
-                        <div class="admin-ures">Betöltés…</div>
-                    </div>
-                </section>
-
-                <!-- ADMIN: Kézikönyv kezelés -->
-                <section class="view" id="view-adminKezikonyv">
-                    <div class="form-card" style="margin-bottom:18px;">
-                        <h3 id="kkSzerkCim">Új kézikönyv téma</h3>
-                        <p class="lead">Hozz létre egy témát, amit a dolgozók a Kézikönyv fülön elolvashatnak.</p>
-                        <div class="fld">
-                            <label for="kkFormCim">Cím</label>
-                            <input type="text" id="kkFormCim" placeholder="pl. Szolgálati protokoll" autocomplete="off">
-                        </div>
-                        <div class="fld">
-                            <label for="kkFormTartalom">Tartalom</label>
-                            <textarea id="kkFormTartalom" placeholder="A kézikönyv szövege…"></textarea>
-                        </div>
-                        <input type="hidden" id="kkFormId" value="">
-                        <button class="form-submit" id="kkMent">Létrehozás</button>
-                        <button class="btn-mini" id="kkMegse" style="display:none; margin-left:8px;">Mégse</button>
-                        <div class="form-msg" id="kkFormMsg"></div>
-                    </div>
-                    <div id="adminKezikonyvLista" class="admin-lista">
-                        <div class="admin-ures">Betöltés…</div>
-                    </div>
-                </section>
-            </div>
-        </main>
-    </div>
-
-    <script src="config.js"></script>
-    <script>
-        // ============================================================
-        //  A WEBHOOK_URL a config.js-ből jön (közös beállítás)
-        // ============================================================
-
-        // --- Belépés-védelem ---
+                    </button></div></nav><div class="sidebar-footer"><div class="user-row"><div class="avatar" id="avatar">T</div><div class="info"><div class="nev" id="userNev">–</div><div class="rang" id="userRang">–</div></div></div><button class="logout" id="kilepesGomb">Kilépés</button></div></aside><main class="content"><div class="content-head"><h1 id="viewTitle">Áttekintés</h1><p id="viewSub">SEE CITY Mentőszolgálat · belső frakció felület</p></div><div class="content-body"><section class="view active" id="view-attekintes"><div class="charts"><div class="chart-card"><h3>Heti jelentéseim</h3><div class="sub">Saját leadott jelentések a héten (naponta)</div><div class="chart-wrap"><canvas id="chartSajat"></canvas></div></div><div class="chart-card"><h3>Heti szolgálat ideje</h3><div class="sub">Saját szolgálati idő a héten (naponta, perc)</div><div class="chart-wrap"><canvas id="chartSzolg"></canvas></div></div></div><div class="stats"><div class="stat"><div class="label">Név</div><div class="value small" id="statNev">–</div></div><div class="stat"><div class="label">Rang</div><div class="value small" id="statRang">–</div></div><div class="stat"><div class="label">Jelentések</div><div class="value" id="sumJelentes">–</div></div><div class="stat"><div class="label">Szolgálati idő</div><div class="value small" id="sumPerc">–</div></div><div class="stat"><div class="label">Végösszeg</div><div class="value small" id="sumPenz">–</div></div></div><div class="panel"><h3>Üdvözlünk a belső rendszerben</h3><p>Jelenleg az oldal BETA verzióban fut, ezért lehetnek hibák benne.</p></div></section><section class="view" id="view-szolgalat"><div class="form-card"><h3>Szolgálat leadása</h3><p class="lead">Add meg a szolgálatba lépés és leadás időpontját, csak console-ból kimásolt rádiózással fogadjuk el a szolgálatot.</p><div class="fld"><label for="szolgKezdes">Szolgálatba lépés (ÉV/HÓNAP/NAP – ÓRA/PERC)</label><input type="text" id="szolgKezdes" placeholder="2026/07/05 - 14:30" autocomplete="off"></div><div class="fld"><label for="szolgVege">Szolgálat leadása (ÉV/HÓNAP/NAP – ÓRA/PERC)</label><input type="text" id="szolgVege" placeholder="2026/07/05 - 18:00" autocomplete="off"></div><div class="fld"><label for="szolgKonzol">Konzol napló</label><textarea id="szolgKonzol" placeholder="Ide illeszd be a konzolból a sorokat…"></textarea><div class="hint">Hosszabb, több soros szöveg is beilleszthető.</div></div><button class="form-submit" id="szolgKuld">Szolgálat leadása</button><div class="form-msg" id="szolgMsg"></div></div></section><section class="view" id="view-jelentes"><div class="form-card"><h3>Jelentés leadása</h3><p class="lead">10.000$/Jelentés. LVL 1-2 NEM kap ticketet, de ugyanúgy lelehet adni a jelentést. LVL 25 felett 125% - LVL 50 felett 150%-os szorzóval kell kiállítani a ticketet.</p><div class="fld"><label for="jBeteg">Beteg neve</label><input type="text" id="jBeteg" placeholder="Beteg neve"></div><div class="fld"><label for="jTars">Társ neve</label><select id="jTars"><option value="">Betöltés…</option></select><div class="hint">Csak abban az esetben szükséges társat választnai, ha többen voltak egy egységben. Másnál nem kerül felírásra a jelentés akkor se, ha megvan adva mint társ.</div></div><div class="fld"><label>Kalkulátor</label><div class="calc" id="calc"><label class="calc-item"><input type="checkbox" data-ar="10000"><span class="nev">VONULÁS</span><span class="ar">10 000 $</span></label><label class="calc-item"><input type="checkbox" data-ar="5000"><span class="nev">VIZSGÁLAT</span><span class="ar">5 000 $</span></label><label class="calc-item"><input type="checkbox" data-ar="6000"><span class="nev">VÉGTAGGIPSZ</span><span class="ar">6 000 $</span></label><label class="calc-item"><input type="checkbox" data-ar="4000"><span class="nev">GOLYÓ</span><span class="ar">4 000 $</span></label><label class="calc-item"><input type="checkbox" data-ar="25000"><span class="nev">TÉVES HÍVÁS</span><span class="ar">25 000 $</span></label><label class="calc-item"><input type="checkbox" data-ar="0"><span class="nev">ELHUNYT</span><span class="ar">0 $</span></label></div><div class="calc-total"><span class="cimke">Végösszeg</span><span class="ertek"><span id="jOsszeg">0</span> $</span></div></div><div class="fld"><label for="jImgur">Imgur link</label><input type="url" id="jImgur" placeholder="https://imgur.com/..."></div><button class="form-submit" id="jKuld">Jelentés leadása</button><div class="form-msg" id="jMsg"></div></div></section><section class="view" id="view-adatmodositas"><div class="subtabs" id="modSubtabs"><button class="subtab active" data-sub="modAdat">Adatmódosítás</button><button class="subtab" data-sub="modIgeny">Igénylések</button><button class="subtab" data-sub="modElozmeny">Kérelmeim</button></div><div class="subview" id="sub-modAdat"><div class="form-card"><h3>Adatmódosítás</h3><p class="lead">A kérelmet a vezetőség hagyja jóvá – a változás csak elfogadás után lép életbe.</p><div class="fld"><label for="adatTipus">Mit szeretnél módosítani?</label><select id="adatTipus"><option value="jelszo">Új jelszó</option><option value="felhasznalonev">Felhasználónév módosítás</option><option value="jatekbeli_nev">InGame módosítás</option></select></div><div class="fld"><label for="adatErtek" id="adatErtekLabel">Új jelszó</label><input type="text" id="adatErtek" placeholder="Új jelszó" autocomplete="off"></div><button class="form-submit" id="adatKuld">Kérelem beküldése</button><div class="form-msg" id="adatMsg"></div></div></div><div class="subview" id="sub-modIgeny" style="display:none;"><div class="form-card"><h3>Igénylések</h3><p class="lead">Jármű, jelvény vagy admin jog igénylése. A vezetőség bírálja el.</p><div class="fld"><label for="igenyTipus">Mit szeretnél igényelni?</label><select id="igenyTipus"><option value="jarmu">Új jármű</option><option value="jelveny">Új jelvény</option><option value="admin">Admin jog</option></select></div><div class="fld" id="igenyErtekFld"><label for="igenyErtek" id="igenyErtekLabel">Melyik járművet igényled?</label><input type="text" id="igenyErtek" placeholder="Jármű rendszáma" autocomplete="off"></div><button class="form-submit" id="igenyKuld">Igénylés beküldése</button><div class="form-msg" id="igenyMsg"></div></div></div><div class="subview" id="sub-modElozmeny" style="display:none;"><div id="sajatKerelmekTart" class="admin-lista"><div class="admin-ures">Betöltés…</div></div></div></section><section class="view" id="view-kezikonyv"><div id="kezikonyvLista" class="admin-lista"><div class="admin-ures">Betöltés…</div></div><div id="kezikonyvOlvaso" style="display:none;"><button class="btn-mini" id="kezikonyvVissza">← Vissza a listához</button><div class="form-card" style="margin-top:14px;"><h3 id="kkCim">–</h3><div class="kk-meta" id="kkMeta"></div><div class="kk-tartalom" id="kkTartalom"></div></div></div></section><section class="view" id="view-vizsgak"><div class="empty"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/></svg></div><h3>Vizsgák</h3><p>Vizsgák és képzések nyilvántartása.</p><span class="tag">Hamarosan</span></div></section><section class="view" id="view-beallitasok"><div class="empty"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></div><h3>Beállítások</h3><p>Fiók- és rendszerbeállítások.</p><span class="tag">Hamarosan</span></div></section><section class="view" id="view-adminJelentesek"><div id="adminJelentesekTart" class="admin-lista"><div class="admin-ures">Betöltés…</div></div></section><section class="view" id="view-adminSzolgalat"><div id="adminSzolgalatTart" class="admin-lista"><div class="admin-ures">Betöltés…</div></div></section><section class="view" id="view-adminUjDolgozo"><div class="form-card"><h3>Új felhasználó</h3><p class="lead">Új felhasználói fiók létrehozása a szolgálathoz.</p><div class="fld"><label for="ujFn">Felhasználó név</label><input type="text" id="ujFn" placeholder="pl. kovacs.bela" autocomplete="off"></div><div class="fld"><label for="ujJelszo">Jelszó</label><input type="text" id="ujJelszo" placeholder="Jelszó" autocomplete="off"></div><div class="fld"><label for="ujNev">Ingame neve</label><input type="text" id="ujNev" placeholder="pl. Kovács Béla" autocomplete="off"></div><div class="fld"><label for="ujRang">Kompetencia</label><select id="ujRang"><option value="Regionális vezető">Regionális vezető</option><option value="Állomásvezető">Állomásvezető</option><option value="Állomásvezető-helyettes">Állomásvezető-helyettes</option><option value="Orvos">Orvos</option><option value="Vezető mentőtiszt">Vezető mentőtiszt</option><option value="Mentőtiszt">Mentőtiszt</option><option value="Mentőtechnikus">Mentőtechnikus</option><option value="&quot;B+&quot; kompetenciás mentőápoló">"B+" kompetenciás mentőápoló</option><option value="&quot;A&quot; kompetenciás mentőápoló">"A" kompetenciás mentőápoló</option><option value="Szekundáns" selected>Szekundáns</option></select></div><button class="form-submit" id="ujDolgozoKuld">Account létrehozása</button><div class="form-msg" id="ujDolgozoMsg"></div></div></section><section class="view" id="view-adminDolgozok"><div id="adminDolgozokTart" class="admin-lista"><div class="admin-ures">Betöltés…</div></div></section><section class="view" id="view-adminOsszegzo"><div class="admin-total-row"><div class="stat"><div class="label">Heti jelentések</div><div class="value" id="oJel">–</div></div><div class="stat"><div class="label">Heti szolgálati idő ((perc))</div><div class="value small" id="oPerc">–</div></div><div class="stat"><div class="label">Heti végösszeg</div><div class="value small" id="oPenz">–</div></div></div><div id="adminOsszegzoTart" class="admin-lista"><div class="admin-ures">Betöltés…</div></div><div class="veszelyzona"><h4>Heti zárás</h4><p>Az összes leadott jelentés és szolgálat végleges törlése. Ez nem visszavonható, csak azután törölj, hogy zártál!</p><button class="btn-mini piros" id="nullazMind">Összes beküldés nullázása</button></div></section><section class="view" id="view-adminModositasok"><div id="adminModositasokTart" class="admin-lista"><div class="admin-ures">Betöltés…</div></div></section><section class="view" id="view-adminKezikonyv"><div class="form-card" style="margin-bottom:18px;"><h3 id="kkSzerkCim">Új kézikönyv téma</h3><p class="lead">Hozz létre egy témát, amit a dolgozók a Kézikönyv fülön elolvashatnak.</p><div class="fld"><label for="kkFormCim">Cím</label><input type="text" id="kkFormCim" placeholder="pl. Szolgálati protokoll" autocomplete="off"></div><div class="fld"><label for="kkFormTartalom">Tartalom</label><textarea id="kkFormTartalom" placeholder="A kézikönyv szövege…"></textarea></div><input type="hidden" id="kkFormId" value=""><button class="form-submit" id="kkMent">Létrehozás</button><button class="btn-mini" id="kkMegse" style="display:none; margin-left:8px;">Mégse</button><div class="form-msg" id="kkFormMsg"></div></div><div id="adminKezikonyvLista" class="admin-lista"><div class="admin-ures">Betöltés…</div></div></section></div></main></div><script src="config.js"></script><script>
         if (sessionStorage.getItem('bejelentkezve') !== '1') {
             window.location.replace('login.html');
         }
-
         const felhasznalonev = sessionStorage.getItem('user_felhasznalonev') || '';
         const nev   = sessionStorage.getItem('user_nev')  || felhasznalonev || 'felhasználó';
         const rang  = sessionStorage.getItem('user_rang') || 'Tag';
         const admin = sessionStorage.getItem('user_admin') === '1';
-
         document.getElementById('userNev').textContent  = nev;
         document.getElementById('userRang').textContent = rang;
         document.getElementById('statNev').textContent  = nev;
         document.getElementById('statRang').textContent = rang;
         document.getElementById('avatar').textContent   = (nev.trim()[0] || 'F').toUpperCase();
-
         if (admin) document.getElementById('menuAdmin').style.display = 'block';
-
-        // --- Menü / nézetváltás ---
         const menu   = document.getElementById('menu');
         const cim     = document.getElementById('viewTitle');
         const items  = menu.querySelectorAll('.menu-item');
         const views  = document.querySelectorAll('.view');
-
         menu.addEventListener('click', function (e) {
             const gomb = e.target.closest('.menu-item');
             if (!gomb) return;
-
             items.forEach(i => i.classList.remove('active'));
             gomb.classList.add('active');
-
             const nezet = gomb.dataset.view;
             views.forEach(v => v.classList.remove('active'));
             document.getElementById('view-' + nezet).classList.add('active');
-
             cim.textContent = gomb.dataset.title;
-
             if (nezet.indexOf('admin') === 0 && typeof adminNezetBetolt === 'function') {
                 adminNezetBetolt(nezet);
             }
@@ -868,16 +60,10 @@
                 kezikonyvBetolt();
             }
         });
-
-        // --- Kilépés ---
         document.getElementById('kilepesGomb').addEventListener('click', function () {
             sessionStorage.clear();
             window.location.href = 'login.html';
         });
-
-        // ============================================================
-        //  Kézikönyv (felhasználói olvasó)
-        // ============================================================
         async function kezikonyvBetolt() {
             const lista = document.getElementById('kezikonyvLista');
             const olvaso = document.getElementById('kezikonyvOlvaso');
@@ -898,7 +84,6 @@
                 }).join('');
             } catch (err) { lista.innerHTML = '<div class="admin-ures">Nem sikerült betölteni.</div>'; }
         }
-
         (function () {
             const lista = document.getElementById('kezikonyvLista');
             const olvaso = document.getElementById('kezikonyvOlvaso');
@@ -917,28 +102,17 @@
                 lista.style.display = 'flex';
             });
         })();
-
-        // ============================================================
-        //  Segéd: POST hívás az Apps Script felé
-        // ============================================================
         async function apiHivas(payload) {
             const res = await fetch(WEBHOOK_URL, { method: 'POST', body: JSON.stringify(payload) });
             return res.json();
         }
-
         function uzenet(el, szoveg, siker) {
             el.textContent = szoveg;
             el.className = 'form-msg show ' + (siker ? 'ok' : 'err');
         }
-
-        // Elfogadott dátumformátum: ÉV/HÓNAP/NAP - ÓRA:PERC  (pl. 2026/07/05 - 14:30)
         function ervenyesDatum(s) {
             return /^\s*\d{4}\/\d{1,2}\/\d{1,2}\s*-\s*\d{1,2}:\d{2}\s*$/.test(s);
         }
-
-        // ============================================================
-        //  Társ legördülő feltöltése a Dolgozók lapból
-        // ============================================================
         (async function tarsBetolt() {
             const sel = document.getElementById('jTars');
             try {
@@ -960,13 +134,8 @@
                 sel.innerHTML = '<option value="">Nem sikerült betölteni</option>';
             }
         })();
-
-        // ============================================================
-        //  Kalkulátor – bepipált tételek összegzése
-        // ============================================================
         const calc = document.getElementById('calc');
         const osszegEl = document.getElementById('jOsszeg');
-
         function osszegSzamol() {
             let osszeg = 0;
             calc.querySelectorAll('input[type="checkbox"]').forEach(cb => {
@@ -977,24 +146,17 @@
             return osszeg;
         }
         calc.addEventListener('change', osszegSzamol);
-
-        // ============================================================
-        //  Szolgálat leadása
-        // ============================================================
         const szolgKuld = document.getElementById('szolgKuld');
         const szolgMsg  = document.getElementById('szolgMsg');
-
         szolgKuld.addEventListener('click', async function () {
             const kezdes = document.getElementById('szolgKezdes').value.trim();
             const vege   = document.getElementById('szolgVege').value.trim();
             const konzol = document.getElementById('szolgKonzol').value.trim();
-
             if (!kezdes || !vege) { uzenet(szolgMsg, 'Add meg a szolgálatba lépés és leadás időpontját.', false); return; }
             if (!ervenyesDatum(kezdes) || !ervenyesDatum(vege)) {
                 uzenet(szolgMsg, 'A dátum formátuma: ÉV/HÓNAP/NAP - ÓRA/PERC (pl. 2026/07/05 - 14:30).', false);
                 return;
             }
-
             szolgKuld.disabled = true;
             szolgKuld.textContent = 'Küldés…';
             try {
@@ -1019,27 +181,19 @@
             szolgKuld.disabled = false;
             szolgKuld.textContent = 'Szolgálat leadása';
         });
-
-        // ============================================================
-        //  Jelentés leadása
-        // ============================================================
         const jKuld = document.getElementById('jKuld');
         const jMsg  = document.getElementById('jMsg');
-
         jKuld.addEventListener('click', async function () {
             const beteg = document.getElementById('jBeteg').value.trim();
             const tars  = document.getElementById('jTars').value;
             const imgur = document.getElementById('jImgur').value.trim();
-
             const tetelek = [];
             calc.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
                 tetelek.push(cb.closest('.calc-item').querySelector('.nev').textContent);
             });
             const osszeg = osszegSzamol();
-
             if (!beteg) { uzenet(jMsg, 'Add meg a beteg nevét.', false); return; }
             if (tetelek.length === 0) { uzenet(jMsg, 'Pipálj be legalább egy tételt.', false); return; }
-
             jKuld.disabled = true;
             jKuld.textContent = 'Küldés…';
             try {
@@ -1068,10 +222,6 @@
             jKuld.disabled = false;
             jKuld.textContent = 'Jelentés leadása';
         });
-
-        // ============================================================
-        //  Közös segédek a kérelmekhez
-        // ============================================================
         function tipusCimke(t) {
             return ({ jelszo: 'Új jelszó', felhasznalonev: 'Felhasználónév módosítás', jatekbeli_nev: 'Játékbeli név módosítás', jarmu: 'Új jármű', jelveny: 'Új jelvény', admin: 'Admin jog' })[t] || t;
         }
@@ -1085,10 +235,6 @@
                 return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
             });
         }
-
-        // ============================================================
-        //  Adatmódosítási kérelmek (felhasználói oldal)
-        // ============================================================
         (function () {
             const subtabs = document.getElementById('modSubtabs');
             subtabs.addEventListener('click', function (e) {
@@ -1100,8 +246,6 @@
                 });
                 if (b.dataset.sub === 'modElozmeny') sajatKerelmekBetolt();
             });
-
-            // Adatmódosítás – címke frissítés típus szerint
             const adatTipus = document.getElementById('adatTipus');
             const adatErtekLabel = document.getElementById('adatErtekLabel');
             const adatErtek = document.getElementById('adatErtek');
@@ -1109,8 +253,6 @@
                 const c = { jelszo: 'Új jelszó', felhasznalonev: 'Új felhasználónév', jatekbeli_nev: 'InGame név' }[adatTipus.value];
                 adatErtekLabel.textContent = c; adatErtek.placeholder = c; adatErtek.value = '';
             });
-
-            // Igénylés – címke + admin mezőrejtés
             const igenyTipus = document.getElementById('igenyTipus');
             const igenyErtekFld = document.getElementById('igenyErtekFld');
             const igenyErtekLabel = document.getElementById('igenyErtekLabel');
@@ -1122,7 +264,6 @@
                     igenyErtekLabel.textContent = (igenyTipus.value === 'jarmu') ? 'Melyik járművet igényled?' : 'Melyik jelvényt igényled?';
                 }
             });
-
             async function kuld(tipus, ertek, gomb, msg, alapFelirat) {
                 gomb.disabled = true; gomb.textContent = 'Küldés…';
                 try {
@@ -1132,7 +273,6 @@
                 } catch (err) { uzenet(msg, 'Nem sikerült kapcsolódni a szerverhez.', false); }
                 gomb.disabled = false; gomb.textContent = alapFelirat;
             }
-
             const adatKuld = document.getElementById('adatKuld');
             const adatMsg = document.getElementById('adatMsg');
             adatKuld.addEventListener('click', function () {
@@ -1141,7 +281,6 @@
                 kuld(adatTipus.value, ertek, adatKuld, adatMsg, 'Kérelem beküldése');
                 adatErtek.value = '';
             });
-
             const igenyKuld = document.getElementById('igenyKuld');
             const igenyMsg = document.getElementById('igenyMsg');
             igenyKuld.addEventListener('click', function () {
@@ -1151,7 +290,6 @@
                 kuld(tipus, ertek, igenyKuld, igenyMsg, 'Igénylés beküldése');
                 igenyErtek.value = '';
             });
-
             async function sajatKerelmekBetolt() {
                 const tart = document.getElementById('sajatKerelmekTart');
                 tart.innerHTML = '<div class="admin-ures">Betöltés…</div>';
@@ -1170,18 +308,11 @@
                 } catch (err) { tart.innerHTML = '<div class="admin-ures">Nem sikerült betölteni.</div>'; }
             }
         })();
-
-        // ============================================================
-        //  ADMIN funkciók (csak admin joggal fut le)
-        // ============================================================
         (function () {
             if (sessionStorage.getItem('user_admin') !== '1') return;
-
             function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
             function percStr(p) { p = Math.round(p || 0); const o = Math.floor(p / 60), m = p % 60; return o > 0 ? (o + ' ó ' + m + ' p') : (m + ' perc'); }
             function penzStr(n) { return (Number(n) || 0).toLocaleString('hu-HU') + ' $'; }
-
-            // Nézet betöltés diszpécser (a menü hívja)
             window.adminNezetBetolt = function (nezet) {
                 if (nezet === 'adminJelentesek') loadJelentesek();
                 else if (nezet === 'adminSzolgalat') loadSzolgalat();
@@ -1190,8 +321,6 @@
                 else if (nezet === 'adminModositasok') loadModositasok();
                 else if (nezet === 'adminKezikonyv') loadAdminKezikonyv();
             };
-
-            // ---- Kézikönyv kezelés ----
             const kkFormCim = document.getElementById('kkFormCim');
             const kkFormTartalom = document.getElementById('kkFormTartalom');
             const kkFormId = document.getElementById('kkFormId');
@@ -1199,7 +328,6 @@
             const kkMegse = document.getElementById('kkMegse');
             const kkFormMsg = document.getElementById('kkFormMsg');
             const kkSzerkCim = document.getElementById('kkSzerkCim');
-
             function kkUrlapReset() {
                 kkFormId.value = ''; kkFormCim.value = ''; kkFormTartalom.value = '';
                 kkSzerkCim.textContent = 'Új kézikönyv téma';
@@ -1207,7 +335,6 @@
                 kkMegse.style.display = 'none';
                 kkFormMsg.className = 'form-msg';
             }
-
             async function loadAdminKezikonyv() {
                 const tart = document.getElementById('adminKezikonyvLista');
                 tart.innerHTML = '<div class="admin-ures">Betöltés…</div>';
@@ -1226,7 +353,6 @@
                     }).join('');
                 } catch (err) { tart.innerHTML = '<div class="admin-ures">Nem sikerült betölteni.</div>'; }
             }
-
             kkMent.addEventListener('click', async function () {
                 const cim = kkFormCim.value.trim();
                 if (!cim) { uzenet(kkFormMsg, 'Adj meg egy címet.', false); return; }
@@ -1244,8 +370,6 @@
                 kkMent.textContent = kkFormId.value ? 'Módosítás mentése' : 'Létrehozás';
             });
             kkMegse.addEventListener('click', function () { kkUrlapReset(); });
-
-            // ---- Adatmódosítási kérelmek ----
             async function loadModositasok() {
                 const tart = document.getElementById('adminModositasokTart');
                 tart.innerHTML = '<div class="admin-ures">Betöltés…</div>';
@@ -1266,8 +390,6 @@
                     }).join('');
                 } catch (err) { tart.innerHTML = '<div class="admin-ures">Nem sikerült betölteni.</div>'; }
             }
-
-            // ---- Leadott jelentések ----
             async function loadJelentesek() {
                 const tart = document.getElementById('adminJelentesekTart');
                 tart.innerHTML = '<div class="admin-ures">Betöltés…</div>';
@@ -1292,8 +414,6 @@
                     tart.innerHTML = html;
                 } catch (err) { tart.innerHTML = '<div class="admin-ures">Nem sikerült betölteni.</div>'; }
             }
-
-            // ---- Szolgálati percek ----
             async function loadSzolgalat() {
                 const tart = document.getElementById('adminSzolgalatTart');
                 tart.innerHTML = '<div class="admin-ures">Betöltés…</div>';
@@ -1316,8 +436,6 @@
                     tart.innerHTML = html;
                 } catch (err) { tart.innerHTML = '<div class="admin-ures">Nem sikerült betölteni.</div>'; }
             }
-
-            // ---- Rangok (Kompetencia) ----
             const RANGOK = ['Regionális vezető', 'Állomásvezető', 'Állomásvezető-helyettes', 'Orvos', 'Vezető mentőtiszt', 'Mentőtiszt', 'Mentőtechnikus', '"B+" kompetenciás mentőápoló', '"A" kompetenciás mentőápoló', 'Szekundáns'];
             function rangSelectHTML(cls, aktualis) {
                 aktualis = (aktualis == null) ? '' : String(aktualis);
@@ -1327,8 +445,6 @@
                 }
                 return '<select class="' + cls + '">' + opts + '</select>';
             }
-
-            // ---- Dolgozók kezelése ----
             async function loadDolgozok() {
                 const tart = document.getElementById('adminDolgozokTart');
                 tart.innerHTML = '<div class="admin-ures">Betöltés…</div>';
@@ -1360,8 +476,6 @@
                     tart.innerHTML = html;
                 } catch (err) { tart.innerHTML = '<div class="admin-ures">Nem sikerült betölteni.</div>'; }
             }
-
-            // ---- Összegző ----
             async function loadOsszegzo() {
                 const tart = document.getElementById('adminOsszegzoTart');
                 tart.innerHTML = '<div class="admin-ures">Betöltés…</div>';
@@ -1382,8 +496,6 @@
                     tart.innerHTML = html;
                 } catch (err) { tart.innerHTML = '<div class="admin-ures">Nem sikerült betölteni.</div>'; }
             }
-
-            // ---- Új dolgozó ----
             const ujKuld = document.getElementById('ujDolgozoKuld');
             const ujMsg = document.getElementById('ujDolgozoMsg');
             ujKuld.addEventListener('click', async function () {
@@ -1400,10 +512,7 @@
                 } catch (err) { uzenet(ujMsg, 'Nem sikerült kapcsolódni a szerverhez.', false); }
                 ujKuld.disabled = false; ujKuld.textContent = 'Dolgozó létrehozása';
             });
-
-            // ---- Delegált események a dinamikus gombokhoz ----
             document.addEventListener('click', async function (e) {
-                // Kézikönyv szerkesztése
                 const kkSzerkBtn = e.target.closest('[data-kk-szerk]');
                 if (kkSzerkBtn) {
                     const k = (loadAdminKezikonyv._adatok || {})[kkSzerkBtn.dataset.kkSzerk]; if (!k) return;
@@ -1415,7 +524,6 @@
                     document.getElementById('view-adminKezikonyv').scrollIntoView({ behavior: 'smooth', block: 'start' });
                     return;
                 }
-                // Kézikönyv törlése
                 const kkTorolBtn = e.target.closest('[data-kk-torol]');
                 if (kkTorolBtn) {
                     if (!confirm('Biztosan törlöd ezt a kézikönyv témát?')) return;
@@ -1426,8 +534,6 @@
                     } catch (err) { alert('Szerver hiba.'); kkTorolBtn.disabled = false; }
                     return;
                 }
-
-                // Adatmódosítási kérelem elbírálása
                 const elfogadBtn = e.target.closest('[data-elfogad]');
                 const elutasitBtn = e.target.closest('[data-elutasit]');
                 if (elfogadBtn || elutasitBtn) {
@@ -1446,7 +552,6 @@
                     } catch (err) { alert('Szerver hiba.'); btn.disabled = false; btn.textContent = elfogadBtn ? 'Elfogadás' : 'Elutasítás'; }
                     return;
                 }
-
                 const mentBtn = e.target.closest('[data-ment]');
                 if (mentBtn) {
                     const card = mentBtn.closest('.admin-card');
@@ -1497,8 +602,6 @@
                     return;
                 }
             });
-
-            // ---- Globális nullázás ----
             document.getElementById('nullazMind').addEventListener('click', async function () {
                 if (!confirm('Biztosan törlöd MINDENKI összes jelentését és szolgálatát? Ez nem visszavonható!')) return;
                 this.disabled = true; this.textContent = 'Nullázás…';
@@ -1507,26 +610,16 @@
                 if (adat.ok) loadOsszegzo(); else alert(adat.error || 'Hiba.');
             });
         })();
-
-        // ============================================================
-        //  Áttekintés – diagramok és összegzők
-        //  A CSAK az adott felhasználóhoz tartozó adatokból dolgozik,
-        //  a Sheets Jelentesek / Szolgalatok lapjairól (getStats).
-        // ============================================================
         (function () {
             if (typeof Chart === 'undefined') return;
-
             const napok = ['Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap'];
             const NULLA = [0, 0, 0, 0, 0, 0, 0];
-
             const BLUE      = '#2b7de9';
             const BLUE_SOFT = 'rgba(43, 125, 233, 0.14)';
             const GRID      = '#eef2f7';
             const TICK      = '#94a3b8';
-
             Chart.defaults.font.family = "'Inter', sans-serif";
             Chart.defaults.color = TICK;
-
             function opciok(egyseg) {
                 return {
                     responsive: true,
@@ -1544,16 +637,12 @@
                     }
                 };
             }
-
-            // 1) Saját heti jelentések – oszlopdiagram
             const chart1 = new Chart(document.getElementById('chartSajat'), {
                 type: 'bar',
                 data: { labels: napok, datasets: [{ label: 'Jelentés', data: NULLA.slice(),
                     backgroundColor: BLUE, hoverBackgroundColor: '#1c6ad4', borderRadius: 6, maxBarThickness: 34 }] },
                 options: opciok('jelentés')
             });
-
-            // 2) Heti szolgálati idő (perc) – vonaldiagram (kitöltéssel)
             const chart2 = new Chart(document.getElementById('chartSzolg'), {
                 type: 'line',
                 data: { labels: napok, datasets: [{ label: 'Perc', data: NULLA.slice(),
@@ -1561,33 +650,24 @@
                     borderWidth: 2, pointBackgroundColor: BLUE, pointRadius: 3, pointHoverRadius: 5 }] },
                 options: opciok('perc')
             });
-
-            // Szolgálati idő formázása: 125 -> "2 ó 5 p"
             function formatPerc(p) {
                 p = Math.round(p || 0);
                 const o = Math.floor(p / 60), m = p % 60;
                 return o > 0 ? (o + ' ó ' + m + ' p') : (m + ' perc');
             }
-
-            // Valós statisztikák betöltése és megjelenítése
             (async function betoltStatisztikak() {
                 try {
                     const adat = await apiHivas({ action: 'getStats', felhasznalonev: felhasznalonev });
                     if (!adat.ok) return;
-
                     chart1.data.datasets[0].data = adat.hetiJelentesek || NULLA.slice();
                     chart1.update();
                     chart2.data.datasets[0].data = adat.hetiSzolgPerc || NULLA.slice();
                     chart2.update();
-
                     document.getElementById('sumJelentes').textContent = (adat.osszJelentes || 0).toLocaleString('hu-HU');
                     document.getElementById('sumPerc').textContent     = formatPerc(adat.osszPerc || 0);
                     document.getElementById('sumPenz').textContent      = (adat.osszPenz || 0).toLocaleString('hu-HU') + ' $';
                 } catch (err) {
-                    // hálózati hiba esetén a kártyák "–" maradnak, a diagramok üresek
                 }
             })();
         })();
-    </script>
-</body>
-</html>
+    </script></body></html>
